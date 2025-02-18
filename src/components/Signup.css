@@ -1,0 +1,108 @@
+.signup-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh; /*page kol kenet height khw */
+    background-color: #ffffff;
+    background-image: url('./assets/img3.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+        
+  }
+ 
+  .signup-form {
+    background-color: #fff;
+    opacity: 0.9;
+    padding: 30px;
+    width: 550px;
+    border-radius: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: box-shadow 0.3s ease, opacity 0.3s ease;
+    margin-top: 100px;
+    margin-bottom: 30px;
+    
+    
+  }
+  
+  .signup-form:hover {
+    box-shadow: 0 8px 20px rgba(199, 250, 239);
+  }
+  
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    height: 80px;
+    margin-top: -1px;
+    gap: 10px;   
+  }
+  
+  .input-group label {
+    font-weight: 600;
+    color: #151717;
+    margin-top: -30px;
+  }
+  
+  .input-group input,
+  .input-group select {
+    border: 1.5px solid #ecedec;
+    border-radius: 30px;
+    height: 50px;
+    padding-left: 10px;
+    transition: border 0.2s;
+  }
+
+  .input-group input:focus,
+  .input-group select:focus {
+    outline: none;
+    border-color: #2d79f3;
+  }
+  
+  .submit-button {
+    background-color: #151717;
+    color: white;
+    font-size: 15px;
+    font-weight: 500;
+    border: none;
+    border-radius: 10px;
+    height: 50px;
+    width: 100%;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  
+  .submit-button:hover {
+    background-color: #2d79f3;
+  }
+  
+  .sign-in {
+    font-weight: 600;
+    text-align: center;
+    color: #2d79f3;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 10px;
+  }
+  
+  .sign-in:hover {
+    text-decoration: underline blue;
+  }
+  
+  .account {
+    font-size: 13px;
+    text-align: center;
+  }
+  
+  .ep {
+    margin-top: 8px;
+  }
+  
+  .ileoni {
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: -40px;
+
+  }

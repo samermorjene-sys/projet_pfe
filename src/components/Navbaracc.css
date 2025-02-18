@@ -1,0 +1,89 @@
+/* Styles généraux de la barre de navigation */
+.navbaracc {
+    background-color: #1a202c; /* Gris foncé */
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1px 20px;
+  }
+  
+  /* Menu + Logo */
+  .navbar-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .menu-button {
+    padding: 8px;
+    border-radius: 6px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s;
+    
+  }
+  
+  .menu-button:hover {
+    background: #2d3748; /* Gris plus clair au survol */
+  }
+  
+  .logo {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #ffffff; /* Bleu */
+  }
+  
+  /* Barre de recherche */
+  .search-bar {
+    display: flex;
+    align-items: center;
+    background-color: #2d3748;
+    padding: 8px 15px;
+    border-radius: 20px;
+    width: 30%;
+    margin-right: 150px;
+  }
+  
+  .search-icon {
+    color: #a0aec0;
+  }
+  
+  .search-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    padding-left: 10px;
+    width: 100%;
+  }
+  
+  /* Profil utilisateur */
+  .navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #facc15; /* Jaune */
+    color: black;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  
+  .profile:hover {
+    background-color: #eab308;
+  }
+  
+  .profile-initials {
+    font-size: 1rem;
+  }
+  
