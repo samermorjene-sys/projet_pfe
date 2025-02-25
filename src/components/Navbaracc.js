@@ -1,5 +1,6 @@
 import React from "react";
-import { Menu,  Search , ChevronDown } from "lucide-react";
+import { Link } from "react-router-dom";
+import {  Search , ChevronDown } from "lucide-react";
 import "./Navbaracc.css";
 
 
@@ -8,10 +9,9 @@ const Navbar = () => {
     <nav className="navbaracc">
       {/* Menu + Logo */}
       <div className="navbar-left">
-        <button className="menu-button">
-          <Menu size={35} />
-        </button>
+      <Link to="/">
         <h1 className="logo">LEONI</h1>
+        </Link>
       </div>
 
       {/* Barre de Recherche */}
@@ -23,10 +23,10 @@ const Navbar = () => {
       {/* Profil utilisateur */}
       <div className="navbar-right">
         <div className="profile">
-          <span className="profile-initials">Sm</span>
+          <span className="profile-initials">PROFILE</span>
           <ChevronDown size={16} />
         </div>
-      </div>
+        </div>
     </nav>
   );
 };

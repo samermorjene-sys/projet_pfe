@@ -1,17 +1,17 @@
 import React from "react";
 import Navbaracc from "../components/Navbaracc";
 import UserApproval from "../components/UserApproval";
-import Sidebarsite from "../components/Sidebarsite"; 
+import Sidebarsite from "../components/sidebar1"; 
 
 const AdminDashboard = () => {
   return (
     <div className="flex">
-      {/* Sidebar */}
-      <Sidebarsite />
+      <Navbaracc />
+        
 
-      {/* Contenu principal avec une marge à gauche */}
+      
       <div className="flex-1 p-6 ml-64">
-        <Navbaracc />
+      <Sidebarsite />
 
         <UserApproval />
       </div>

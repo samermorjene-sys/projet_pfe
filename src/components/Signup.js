@@ -5,6 +5,7 @@ import "./Signup.css";
 import leoniIcon from "./assets/Logo_Leoni.png";
 import Navbar2 from "../components/Navbar2";
 import axios from "axios";
+import { useNavigate } from 'react-router-dom';
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -18,6 +19,7 @@ const Signup = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -38,6 +40,7 @@ const Signup = () => {
       });
 
       alert(res.data.message);
+      navigate('/otp-verification', { state: { email: formData.email } });
     } catch (error) {
       alert("Erreur lors de l'inscription : " + error.response.data.message);
     }
@@ -111,7 +114,7 @@ const Signup = () => {
             className="absolute right-5 top-4 text-gray-500"
             onClick={() => setShowPassword(!showPassword)}
           >
-            {showPassword ? <EyeOff size={25} /> : <Eye size={25} />}
+            {showPassword ? <Eye size={25} /> : <EyeOff size={25} />}
           </button>
         </div>
 
@@ -131,7 +134,7 @@ const Signup = () => {
             className="absolute right-5 top-4 text-gray-500"
             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
           >
-            {showConfirmPassword ? <EyeOff size={25} /> : <Eye size={25} />}
+            {showConfirmPassword ? <Eye size={25} /> : <EyeOff size={25} />}
           </button>
         </div>
 

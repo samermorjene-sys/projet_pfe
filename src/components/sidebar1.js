@@ -1,41 +1,52 @@
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, X, Users, MessageCircle, List, Settings} from "lucide-react";
+import "./sidebar1.css";
+
 export default function Sidebar() {
-    return (
-      <div className="h-screen w-64 bg-gray-900 text-white fixed top-9 left-0 flex flex-col p-5">
+  const [isOpen, setIsOpen] = useState(true);
+  const [darkMode] = useState(() => localStorage.getItem("darkMode") === "true");
+  const location = useLocation();
 
-  
-        {/* Menu Items */}
-        <div className="mt-8 space-y-2">
-          <h2 className="text-gray-400 text-sm uppercase">Main Menu</h2>
-          <SidebarItem icon="🏠" text="Dashboard" />
-          <SidebarItem icon="📄" text="Overview" />
-          <SidebarItem icon="📊" text="Analytic" />
-  
-          <h2 className="text-gray-400 text-sm uppercase mt-4">General</h2>
-          <SidebarItem icon="📁" text="Projects"  />
-          <SidebarItem icon="👥" text="Groups" />
-          <SidebarItem icon="📑" text="Reports" />
-  
-          <h2 className="text-gray-400 text-sm uppercase mt-4">Account</h2>
-          <SidebarItem icon="⚙️" text="Profile" />
-          <SidebarItem icon="🔧" text="Settings" />
-        </div>
-  
+  useEffect(() => {
+    document.body.classList.toggle("dark-mode", darkMode);
+    localStorage.setItem("darkMode", darkMode);
+  }, [darkMode]);
+
+  return (
+    <>
+      {/* Bouton menu */}
+      <button onClick={() => setIsOpen(!isOpen)} className="menu-button">
+        {isOpen ? <X size={20} /> : <Menu size={20} />}
+      </button>
+
+      {/* Sidebar */}
+      <div className={`sidebar-container ${isOpen ? "open" : ""}`}>
+        <div className="sidebar-menu">
+          <h2 className="sidebar-title">Menu principal</h2>
+          <SidebarLink to="/admin-dashboard" icon={<Users size={20} />} text="Invitations" location={location} />
+          <SidebarLink to="/users" icon={<Users size={20} />} text="Utilisateurs" location={location} />
+          <SidebarLink to="/sites" icon={<Settings size={20} />} text="Site" location={location} />
+
+          <h2 className="sidebar-title">Travail</h2>
+          <SidebarLink to="/checklists" icon={<List size={20} />} text="Listes de contrôle" location={location} />
+          <SidebarLink to="/anomalies" icon={<List size={20} />} text="Listes d'anomalies" location={location} />
+
+          <h2 className="sidebar-title">Discussion</h2>
+          <SidebarLink to="/chat" icon={<MessageCircle size={20} />} text="Chat" location={location} />
+          <SidebarLink to="/chattech" icon={<MessageCircle size={20} />} text="ChatTech" location={location} />
 
         </div>
-      
-    );
-  }
-  
-  function SidebarItem({ icon, text, active }) {
-    return (
-      <div
-        className={`flex items-center space-x-2 p-2 rounded-lg cursor-pointer transition ${
-          active ? "bg-gray-700" : "hover:bg-gray-800"
-        }`}
-      >
-        <span>{icon}</span>
-        <span>{text}</span>
       </div>
-    );
-  }
-  
+    </>
+  );
+}
+
+function SidebarLink({ to, text, icon, location }) {
+  return (
+    <Link to={to} className={`sidebar-item ${location.pathname === to ? "active" : ""}`}>
+      {icon && <span>{icon}</span>}
+      {text}
+    </Link>
+  );
+}

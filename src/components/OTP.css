@@ -1,0 +1,138 @@
+ 
+  .otpback{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh; /*page kol kenet height khw */
+    background-color: #ffffff;
+    background-image: url('./assets/img3.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  /* Container for OTP Verification */
+  .otp-verification-container {
+    background-color: #fff;
+    opacity: 0.9;
+    padding: 60px; 
+    border-radius: 12px; 
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); 
+    width: 100%; 
+    max-width: 500px; 
+    text-align: center;
+    margin: 0 auto; 
+  }
+  
+  
+  /* Title */
+  .otp-title {
+    font-size: 24px;
+    color: #333;
+    margin-bottom: 20px;
+  }
+  
+  /* Form Styles */
+  .otp-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  /* Email Input Container */
+  .email-input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  
+  .email-label {
+    font-size: 16px;
+    color: #333;
+  }
+  
+  .email-input-field {
+    padding: 12px 15px;
+    font-size: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin: 0;
+    outline: none;
+  }
+  
+  .email-input-field:focus {
+    border-color: #2d79f3;
+  }
+  
+  /* OTP Inputs Container */
+  .otp-inputs-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 15px 0;
+  }
+  
+  /* Individual OTP Input Field */
+  .otp-input-field {
+    width: 50px;
+    height: 50px;
+    text-align: center;
+    font-size: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.3s ease;
+  }
+  
+  .otp-input-field:focus {
+    border-color: #2d79f3;
+  }
+  
+  .otp-input-field:disabled {
+    background-color: #f1f1f1;
+  }
+  
+  /* Submit Button */
+  .submit-button123 {
+    background-color: #151717;
+    color: white;
+    padding: 12px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  .submit-button123:hover {
+    background-color: #2d79f3;
+  }
+  
+  .submit-button123:disabled {
+    background-color: #ddd;
+    cursor: not-allowed;
+  }
+  
+  /* Message Styles */
+  .response-message123 {
+    font-size: 16px;
+    margin-top: 20px;
+  }
+  
+  .success-message123 {
+    color: #28a745;
+    font-family:Georgia, 'Times New Roman', Times, serif;
+  }
+  
+  .error-message123 {
+    color: #dc3545;
+    font-family:Georgia, 'Times New Roman', Times, serif;
+  }
+  
+  /* Mobile Responsiveness */
+  @media (max-width: 480px) {
+    .otp-verification-container {
+      padding: 25px;
+      width: 90%;
+    }
+  }
+  

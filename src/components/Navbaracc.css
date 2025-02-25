@@ -1,11 +1,11 @@
 /* Styles généraux de la barre de navigation */
 .navbaracc {
-    background-color: #1a202c; /* Gris foncé */
+    background-color: #001831; /* Gris foncé */
     color: white;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1px 20px;
+    padding: 8px 20px;
   }
   
   /* Menu + Logo */
@@ -13,6 +13,7 @@
     display: flex;
     align-items: center;
     gap: 15px;
+    
   }
   
   .menu-button {
@@ -23,6 +24,8 @@
     cursor: pointer;
     transition: background 0.3s;
     
+    
+        
   }
   
   .menu-button:hover {
@@ -33,6 +36,7 @@
     font-size: 2rem;
     font-weight: bold;
     color: #ffffff; /* Bleu */
+    margin-left: 60px;
   }
   
   /* Barre de recherche */
@@ -64,13 +68,14 @@
     display: flex;
     align-items: center;
     gap: 15px;
+    
   }
   
   .profile {
     display: flex;
     align-items: center;
     gap: 8px;
-    background-color: #facc15; /* Jaune */
+    background-color: #ff5e00; /* Jaune */
     color: black;
     padding: 6px 12px;
     border-radius: 20px;
@@ -80,7 +85,7 @@
   }
   
   .profile:hover {
-    background-color: #eab308;
+    background-color: #ff5e00;
   }
   
   .profile-initials {

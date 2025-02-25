@@ -1,0 +1,95 @@
+/* Page principale */
+.verifyotp-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #ffffff;
+    background-image: url('./assets/img3.png'); /* Image d'arrière-plan */
+    background-size: cover; 
+    background-position: center; 
+    background-repeat: no-repeat; 
+}
+
+/* Conteneur du formulaire */
+.verifyotp-container {
+    background-color: #fff;
+    opacity: 0.9; 
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+}
+.verifyotp-container:hover {
+    box-shadow: 0 8px 20px rgba(199, 250, 239, 0.8);
+}
+
+/* Titre */
+.verifyotp-title {
+    margin-bottom: 20px;
+    font-size: 22px;
+    color: #333;
+}
+
+/* Groupe d'inputs */
+.verifyotp-input-group {
+    margin-bottom: 15px;
+}
+
+/* Champs de saisie */
+.verifyotp-input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.verifyotp-input:focus {
+    border-color: #007bff;
+}
+
+/* Bouton de soumission */
+.verifyotp-button {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    background-color: #151717;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.verifyotp-button:hover {
+    background-color: #007bff;
+}
+
+.verifyotp-button:disabled {
+    background-color: #b0c4de;
+    cursor: not-allowed;
+}
+.message {
+    margin-top: 20px;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 4px;
+    text-align: center;
+    font-weight: bold;
+}
+
+.message.success {
+    color: #28a745;
+    font-family:Georgia, 'Times New Roman', Times, serif;
+}
+
+.message.error {
+    color: #dc3545;
+    font-family:Georgia, 'Times New Roman', Times, serif;
+}

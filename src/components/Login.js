@@ -95,15 +95,17 @@ const Login = () => {
             className="absolute right-5 top-6 transform -translate-y-1/5 text-gray-500"
             onClick={() => setShowPassword(!showPassword)}
           >
-            {showPassword ? <EyeOff size={25} /> : <Eye size={25} />}
+            {showPassword ? <Eye size={25} /> : <EyeOff size={25} />}
           </button>
         </div>
 
         {/* Affichage de l'erreur si elle existe */}
-        {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+        {error && <p className="erreur147">{error}</p>}
 
         <div className="options">
+        <Link to="/forgotpassword">
           <span className="forgot-password">Forgot password?</span>
+          </Link> 
         </div>
 
         <button type="submit" className="submit-button" disabled={loading}>
