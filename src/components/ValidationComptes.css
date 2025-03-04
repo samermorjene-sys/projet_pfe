@@ -1,120 +1,215 @@
-.fondvalidation {
-    min-height: 100vh; /* Prend toute la hauteur de la fenêtre */
+/* ValidationComptes.css - Styles pour le composant UserApproval */
+
+/* Préfixe "va-" pour "Validation Approval" */
+
+/* Conteneur principal */
+.va-container {
+    background-color: #f9fafb;
+    min-height: 100vh;
+  }
+  
+  /* Layout */
+  .va-layout {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-color: rgba(0, 0, 0, 0.05);
-    margin-top: -50px;
-    background-image: url("./assets/back2.png");
-    margin-right: -24px;
-    margin-bottom: -40px;
-    
-}
-.validation-comptes-container {
-    max-width: 768px;
-    width: 90%;
-    margin: 0 auto;
-    padding: 2.5rem;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    border-radius: 1.4rem;
-    transition: box-shadow 0.3s ease, opacity 0.3s ease;
-    margin-bottom: -60px;
-    background-color: rgba(132, 132, 132, 0.08);
-    opacity: 0.8; 
-    
-   
-}
-
-.ttitle {
-    font-size: 2.2rem;
-    font-style: italic;
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-    font-weight: 400;
-    margin-bottom: 1rem;
-    color: #2d3748;
-    text-align: center;
-    margin-left: -20px;
-}
-
-.user-list {
-    list-style-type: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem; /* Ajoute de l'espace entre les utilisateurs */
-
-}
-
-.user-item {
-    padding: 1rem;
-    background-color: rgba(132, 132, 132, 0.08);
-    border-radius: 0.875rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-}
-
-.user-info {
-    display: flex;
-    flex-direction: column;
-}
-
-.user-name {
-    font-size: 1.125rem;
-    font-weight: 500;
-    color: #2d3748;
-    font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-}
-
-.user-details {
-    font-size: 0.775rem;
-    color: #4a5568;
-    font-style: italic;
-    font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
-}
-
-.action-buttons {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.accept-button,
-.reject-button {
-    outline: none;
-    cursor: pointer;
-    border: none;
-    padding: 0.9rem 2rem;
-    margin: 0;
-    font-family: inherit;
-    font-size: inherit;
-    position: relative;
-    display: inline-block;
-    letter-spacing: 0.05rem;
-    font-weight: 700;
-    font-size: 17px;
-    border-radius: 500px;
+  }
+  
+  .va-content {
+    flex: 1;
+    padding: 2rem;
+  }
+  
+  /* Panel principale */
+  .va-panel {
+    background-color: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     overflow: hidden;
-    background: #66ff66;
-    color: ghostwhite;
-}
-
-.accept-button {
-    background-color: #00236d;
-}
-
-.accept-button:hover {
-    background-color: #0c0136;
-}
-
-.reject-button {
-    background-color: #af0101;
-}
-
-.reject-button:hover {
-    background-color: #720000;
-}
+    max-width: 60rem;
+    margin-top: 70px;
+    margin-left: 380px;
+    
+  }
+  
+  .va-panel__header {
+    background: linear-gradient(to right, #1e3a8a, #1e40af); 
+    padding: 1rem;
+  }
+  
+  .va-panel__title {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 600;
+    color: white;
+  }
+  
+  .va-panel__body {
+    padding: 1.5rem;
+  }
+  
+  /* Chargement */
+  .va-loader {
+    display: flex;
+    justify-content: center;
+    padding: 2rem 0;
+  }
+  
+  .va-loader__spinner {
+    width: 3rem;
+    height: 3rem;
+    border: 4px solid #bfdbfe;
+    border-top: 4px solid #2563eb;
+    border-radius: 50%;
+    animation: va-spin 1s linear infinite;
+  }
+  
+  @keyframes va-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  
+  /* Message d'erreur */
+  .va-error {
+    color: #ef4444;
+    text-align: center;
+    padding: 2rem 0;
+  }
+  
+  /* État vide */
+  .va-empty {
+    text-align: center;
+    padding: 2rem 0;
+    color: #6b7280;
+  }
+  
+  .va-empty__icon {
+    width: 4rem;
+    height: 4rem;
+    margin: 0 auto;
+    color: #bfdbfe;
+  }
+  
+  .va-empty__text {
+    margin-top: 1rem;
+    font-size: 1.125rem;
+  }
+  
+  /* Liste d'utilisateurs */
+  .va-user-list {
+    border-top: 0;
+  }
+  
+  .va-user-list__item {
+    padding: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  
+  .va-user-list__info {
+    margin-bottom: 1rem;
+  }
+  
+  /* Profil d'utilisateur */
+  .va-user__profile {
+    display: flex;
+    align-items: center;
+  }
+  
+  .va-user__avatar {
+    background-color: #dbeafe;
+    border-radius: 50%;
+    padding: 0.5rem;
+    margin-right: 0.75rem;
+  }
+  
+  .va-user__avatar-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: #3b82f6;
+  }
+  
+  .va-user__details {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .va-user__name {
+    font-weight: 500;
+    color: #111827;
+    margin-bottom: 0.25rem;
+  }
+  
+  .va-user__email, .va-user__role {
+    display: flex;
+    align-items: center;
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+  
+  .va-user__role {
+    margin-top: 0.25rem;
+  }
+  
+  .va-user__icon {
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.25rem;
+  }
+  
+  /* Boutons d'action */
+  .va-actions {
+    display: flex;
+  }
+  
+  .va-btn {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: background-color 0.2s, transform 0.1s;
+  }
+  
+  .va-btn:active {
+    transform: translateY(1px);
+  }
+  
+  .va-btn--accept {
+    background-color: #2563eb;
+    color: white;
+    margin-right: 0.75rem;
+  }
+  
+  .va-btn--accept:hover {
+    background-color: #1d4ed8;
+  }
+  
+  .va-btn--reject {
+    background-color: white;
+    color: #374151;
+    border: 1px solid #d1d5db;
+  }
+  
+  .va-btn--reject:hover {
+    background-color: #f9fafb;
+  }
+  
+  .va-btn__icon {
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.5rem;
+  }
+  
+  /* Responsive */
+  @media (min-width: 640px) {
+    .va-user-list__item {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .va-user-list__info {
+      margin-bottom: 0;
+    }
+  }

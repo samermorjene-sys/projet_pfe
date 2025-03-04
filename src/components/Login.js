@@ -41,15 +41,11 @@ const Login = () => {
       // Stocker le token et le rôle dans le localStorage
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("role", res.data.user.role);
+      localStorage.setItem("userId", res.data.user._id);
 
 
       // Rediriger l'utilisateur selon son rôle
-      if (res.data.user.role === "administrateur") {
-        navigate("/admin-dashboard");
-       
-      } else {
-        navigate("/technician-dashboard");
-      }
+      navigate(`/dashboard/${res.data.user.role}/${res.data.user._id}`);
     } catch (error) {
       setError(error.response?.data?.message || "Erreur inconnue");
     } finally {

@@ -1,25 +1,44 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { User, Eye, EyeOff } from "lucide-react";
 import "./Signup.css";
 import leoniIcon from "./assets/Logo_Leoni.png";
 import Navbar2 from "../components/Navbar2";
 import axios from "axios";
-import { useNavigate } from 'react-router-dom';
 
 const Signup = () => {
   const [formData, setFormData] = useState({
+    matricule: "",
     name: "",
     lastname: "",
     email: "",
     password: "",
     confirmPassword: "",
     role: "technicien",
-    site: "sidi_bou_Ali", 
+    site: "", // Initialement vide, on va charger les sites après
   });
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [sites, setSites] = useState([]); // Liste des sites
   const navigate = useNavigate();
+
+  // Fonction pour récupérer les sites depuis l'API
+  useEffect(() => {
+    const fetchSites = async () => {
+      try {
+        const response = await axios.get("http://localhost:3000/api/sites"); // URL de l'API
+        setSites(response.data); // Mettre à jour l'état avec les sites récupérés
+        if (response.data.length > 0) {
+          setFormData((prev) => ({ ...prev, site: response.data[0].name })); // Prendre le 1er site par défaut
+        }
+      } catch (error) {
+        console.error("Erreur lors de la récupération des sites:", error);
+      }
+    };
+
+    fetchSites(); // Appeler la fonction dès le chargement du composant
+  }, []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -28,8 +47,21 @@ const Signup = () => {
   const handleSignup = async (e) => { 
     e.preventDefault();
 
+    // Vérification du matricule (5 chiffres)
+    const matriculeRegex = /^[0-9]{5}$/;
+    if (!matriculeRegex.test(formData.matricule)) {
+      return alert("Le matricule doit contenir exactement 5 chiffres.");
+    }
+
+    // Vérification du format de l'email (@gmail.com)
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+    if (!emailRegex.test(formData.email)) {
+      return alert("L'email doit être une adresse @gmail.com.");
+    }
+
     try {
       const res = await axios.post("http://localhost:3000/authRoutes/signup", {
+        matricule: formData.matricule,
         name: formData.name,
         lastname: formData.lastname,
         email: formData.email,
@@ -44,19 +76,31 @@ const Signup = () => {
     } catch (error) {
       alert("Erreur lors de l'inscription : " + error.response.data.message);
     }
-};
-
+  };
 
   return (
     <div className="signup-wrapper">
       <Navbar2 />
       <form className="signup-form" onSubmit={handleSignup}>
-      <img 
-      src={leoniIcon} 
-      alt="Leoni Icon" 
-      className="ileoni" 
-      style={{ height: "180px", width: "180px" }} 
-    />
+        <img 
+          src={leoniIcon} 
+          alt="Leoni Icon" 
+          className="ileoni" 
+          style={{ height: "180px", width: "180px" }} 
+        />
+
+        {/* Champ Matricule */}
+        <div className="input-group">
+          <label>Matricule</label>
+          <input
+            type="text"
+            name="matricule"
+            value={formData.matricule}
+            onChange={handleChange}
+            placeholder="Entrez votre matricule (5 chiffres)"
+            required
+          />
+        </div>
 
         {/* Champ Nom */}
         <div className="input-group">
@@ -141,33 +185,33 @@ const Signup = () => {
         {/* Sélection du rôle */}
         <div className="input-group">
           <label>Rôle</label>
-          <select name="role" value={formData.role} onChange={handleChange}  required>
+          <select name="role" value={formData.role} onChange={handleChange} required>
             <option value="administrateur">Administrateur</option>
             <option value="technicien">Technicien</option>
           </select>
         </div>
+
         {/* Sélection du site */}
         <div className="input-group">
-          <label>site</label>
+          <label>Site</label>
           <select name="site" value={formData.site} onChange={handleChange} required>
-            <option value="sidi_bouali">Sidi Bou Ali</option>
-            <option value="mateur">Mateur</option>
-            <option value="manzel_hayet">Manzel Hayet</option>
-            <option value="LWS4">LWS4</option>
-            <option value="LWS3">LWS3</option>
+            {sites.map((site) => (
+              <option key={site._id} value={site.name}>
+                {site.name}
+              </option>
+            ))}
           </select>
-         </div>
+        </div>
 
         <button type="submit" className="submit-button">S'inscrire</button>
         <div className="account">
           <div>
-            <span className="a"> J'ai déja un compte ?</span>
+            <span className="a"> J'ai déjà un compte ?</span>
             <Link to="/Login"><span className="sign-up"> Login</span></Link>
           </div>
         </div>
       </form>
     </div>
-
   );
 };
 

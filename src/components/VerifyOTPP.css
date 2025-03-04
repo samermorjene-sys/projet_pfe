@@ -29,6 +29,7 @@
 /* Titre */
 .verifyotp-title {
     margin-bottom: 20px;
+    font-family:Georgia, 'Times New Roman', Times, serif;
     font-size: 22px;
     color: #333;
 }

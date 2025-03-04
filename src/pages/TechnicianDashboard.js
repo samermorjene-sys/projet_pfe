@@ -1,11 +1,16 @@
 import React from "react";
+import Navbaracc from "../components/Navbaracc";
+
 
 const TechnicianDashboard = () => {
   return (
-    <div>
-      <h1>Espace technicien</h1>
-      <p>Bienvenue sur le tableau de bord technicien.</p>
-    </div>
+    <div className="flex">
+      <Navbaracc />
+        
+
+      
+      </div>
+
   );
 };
 

@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import {  Search , ChevronDown } from "lucide-react";
+import {  Search  } from "lucide-react";
 import "./Navbaracc.css";
 
 
@@ -23,8 +23,9 @@ const Navbar = () => {
       {/* Profil utilisateur */}
       <div className="navbar-right">
         <div className="profile">
-          <span className="profile-initials">PROFILE</span>
-          <ChevronDown size={16} />
+        <Link to="/Profile">
+         <span className="profile-initials">mon Profil</span>
+          </Link>
         </div>
         </div>
     </nav>

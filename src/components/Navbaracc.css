@@ -74,16 +74,15 @@
   .profile {
     display: flex;
     align-items: center;
-    gap: 8px;
-    background-color: #ff5e00; /* Jaune */
-    color: black;
-    padding: 6px 12px;
+    gap: 9px;
+    background-color: #f25900; /* Jaune */
+    color: rgb(0, 0, 0);
+    padding: 6px 18px;
     border-radius: 20px;
     font-weight: bold;
     cursor: pointer;
     transition: background 0.3s;
   }
-  
   .profile:hover {
     background-color: #ff5e00;
   }
@@ -92,3 +91,6 @@
     font-size: 1rem;
   }
   
+  .profile-initials{
+    color: #ffffff;
+  }
