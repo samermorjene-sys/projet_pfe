@@ -11,6 +11,10 @@ import Resetpassword from "./components/ResetPassword";
 import Profile from "./pages/profile";
 import UserApproval from "./components/UserApproval";
 import Site from "./components/site";
+import Checklist from "./components/checklist";
+import Chat from "./pages/Chat";
+import Listeutilisateur from "./pages/listeutilisateur";
+
 
 const PrivateRoute = ({ children }) => {
   const token = localStorage.getItem("token");
@@ -29,9 +33,12 @@ function App() {
               <Route path="/verify-otpp" element={<VerifyOTP />} />
               <Route path="/reset-password" element={<Resetpassword />} />
               <Route path="/Profile" element={<Profile />} />
+              
               <Route path="/invitation" element={<UserApproval />} />
               <Route path="/site" element={<Site />} />
-
+              <Route path="/checklist" element={<Checklist/>} />
+              <Route path="/chat" element={<Chat/>} />
+              <Route path="/liste" element={<Listeutilisateur/>} />
 
                             
                             {/* Route protégée pour le technicien */}
@@ -39,11 +46,9 @@ function App() {
 
         {/* Route protégée pour le technicien */}
             <Route path="/dashboard/technicien/:id" element={<PrivateRoute><TechnicianDashboard /></PrivateRoute>} />
-          
-           
-      
 
           </Routes>
+
       </Router>
   );
 }
