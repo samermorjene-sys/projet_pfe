@@ -24,7 +24,7 @@ const Navbar = () => {
       <div className="navbar-right">
         <div className="profile">
         <Link to="/Profile">
-         <span className="profile-initials">mon Profil</span>
+         <span className="profile-initials">Profil</span>
           </Link>
         </div>
         </div>

@@ -19,7 +19,7 @@ const Profile = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
         const response = await fetch("http://localhost:3000/users/profile", {
           headers: {
             Authorization: token,
@@ -43,6 +43,7 @@ const Profile = () => {
 
     const fetchSites = async () => {
       try {
+        
         const response = await fetch("http://localhost:3000/api/sites"); // Endpoint pour récupérer les sites
         const data = await response.json();
         setSites(data); // Mise à jour des sites disponibles
@@ -61,8 +62,7 @@ const Profile = () => {
 
   const handleUpdateProfile = async () => {
     try {
-      const token = localStorage.getItem("token");
-
+      const token = sessionStorage.getItem("token");
       const response = await fetch("http://localhost:3000/users/update", {
         method: "PUT",
         headers: {

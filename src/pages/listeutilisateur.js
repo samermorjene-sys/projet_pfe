@@ -23,20 +23,39 @@ const UserManagement = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        const token = sessionStorage.getItem("token");
+  
         const [usersResponse, sitesResponse] = await Promise.all([
-          axios.get('http://localhost:3000/api/liste'),
-          axios.get('http://localhost:3000/api/sites')
+          fetch("http://localhost:3000/api/liste", {
+            headers: {
+              Authorization: token,
+            },
+          }),
+          fetch("http://localhost:3000/api/sites", {
+            headers: {
+              Authorization: token,
+            },
+          }),
         ]);
-        setUsers(usersResponse.data);
-        setSites(sitesResponse.data);
+  
+        if (!usersResponse.ok || !sitesResponse.ok) {
+          throw new Error("Erreur lors du chargement des données");
+        }
+  
+        const usersData = await usersResponse.json();
+        const sitesData = await sitesResponse.json();
+  
+        setUsers(usersData);
+        setSites(sitesData);
       } catch (error) {
-        console.error('Erreur lors du chargement des données:', error);
-        showNotification('error', 'Erreur lors du chargement des données');
+        console.error("Erreur lors du chargement des données:", error);
+        showNotification("error", "Erreur lors du chargement des données");
       }
     };
-
+  
     fetchData();
   }, []);
+  
 
   // Fonction pour obtenir le nom du site à partir de son ID
   const getSiteName = (siteId) => {

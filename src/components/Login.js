@@ -39,9 +39,9 @@ const Login = () => {
       });
 
       // Stocker le token et le rôle dans le localStorage
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("role", res.data.user.role);
-      localStorage.setItem("userId", res.data.user._id);
+      sessionStorage.setItem("token", res.data.token);
+      sessionStorage.setItem("role", res.data.user.role);
+      sessionStorage.setItem("userId", res.data.user._id);
 
 
       // Rediriger l'utilisateur selon son rôle

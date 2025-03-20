@@ -19,7 +19,7 @@
 /* Sidebar */
 .sidebar-container {
   height: 100vh;
-  width: 18rem;
+  width: 16rem;
   background: var(--sidebar-bg);
   border-right: 2px solid var(--sidebar-border);
   position: fixed;
@@ -117,4 +117,60 @@
   .sidebar-container {
       width: 16rem;
   }
+}
+
+
+.sparkle {
+  fill: #4169E1; /* Bleu roi (Royal Blue) */
+  animation: sparkleMove 3s infinite ease-in-out;
+}
+
+@keyframes sparkleMove {
+  0% {
+    transform: translateY(0) translateX(0);
+  }
+  25% {
+    transform: translateY(-2px) translateX(1px);
+  }
+  50% {
+    transform: translateY(0) translateX(2px);
+  }
+  75% {
+    transform: translateY(2px) translateX(1px);
+  }
+  100% {
+    transform: translateY(0) translateX(0);
+  }
+}
+
+.text {
+  font-weight: 600;
+  color: #4169E1; /* Bleu roi (Royal Blue) */
+  font-size: medium;
+}
+
+.bb {
+  background: linear-gradient(0deg, #001e71, #1a4ce2); /* Dégradé bleu roi */
+  box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.4),
+              0px 0px 180px 0px #4169E1; /* Ombre bleu roi */
+  transform: translateY(-2px);
+  border: none;
+  width: 13em;
+  height: 3em;
+  border-radius: 3em;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 160px;
+}
+
+.bb .text {
+  color: white;
+}
+
+.bb .sparkle {
+  fill: white;
+  transform: scale(1.2);
+  animation: sparkleMove 2s infinite ease-in-out;
 }

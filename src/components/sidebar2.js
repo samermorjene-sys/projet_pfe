@@ -29,8 +29,8 @@ export default function Sidebar() {
           <SidebarLink to="/tablau de board" icon={<Users size={20} />} text="tablau de board" location={location} />
           
           <h2 className="sidebar-title">Travail</h2>
-          <SidebarLink to="/ma checkliste" icon={<Settings size={20} />} text="ma checkliste" location={location} />
-          <SidebarLink to="/les anomalies" icon={<List size={20} />} text="les anomalies" location={location} />
+          <SidebarLink to="/checklist" icon={<Settings size={20} />} text="ma checkliste" location={location} />
+          <SidebarLink to="/anomalie" icon={<List size={20} />} text="les anomalies" location={location} />
 
           <h2 className="sidebar-title">Discussion</h2>
           <SidebarLink to="/chat" icon={<MessageCircle size={20} />} text="Chat" location={location} />
