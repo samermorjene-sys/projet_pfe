@@ -109,7 +109,7 @@ export const taskService = {
 
   addCommentToTask: async (taskId, commentData) => {
     const token = sessionStorage.getItem("token");
-    const response = await fetch(`${API_BASE_URL}/tasks/${taskId}/comments`, {
+    const response = await fetch(`${API_BASE_URL}/tasks/${taskId}/comment`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

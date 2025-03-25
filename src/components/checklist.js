@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { PlusCircle, Trash2, Edit, Calendar, CheckSquare, User, Clock, List, MessageCircle, AlertTriangle } from 'lucide-react';
+import { PlusCircle, Trash2, Edit, Calendar, CheckSquare, Clock, List, AlertTriangle } from 'lucide-react';
 import { checklistService, taskService } from '../service/api';
 
-// Composant principal App
 const Checkliste = () => {
   const [activeTab, setActiveTab] = useState('checklists');
   const [checklists, setChecklists] = useState([]);
@@ -11,57 +10,28 @@ const Checkliste = () => {
   const [selectedTask, setSelectedTask] = useState(null);
   const [showNewChecklistForm, setShowNewChecklistForm] = useState(false);
   const [showNewTaskForm, setShowNewTaskForm] = useState(false);
-  const [showNewCommentForm, setShowNewCommentForm] = useState(false);
   const [filterStatus, setFilterStatus] = useState('all');
-  const [comments, setComments] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
-  // Charger les données au montage du composant
+  
   useEffect(() => {
     const fetchData = async () => {
-      setLoading(true);
       try {
-        // Charger les checklists
         const checklistsData = await checklistService.getAllChecklists();
         setChecklists(checklistsData);
         
-        // Charger les tâches
         const tasksData = await taskService.getAllTasks();
         setTasks(tasksData);
         
-        // Récupérer les commentaires à partir des tâches
-        const allComments = tasksData.reduce((acc, task) => {
-          if (task.comments && task.comments.length > 0) {
-            // Si les commentaires sont des objets complets
-            const taskComments = Array.isArray(task.comments) ? 
-              task.comments.map(comment => {
-                if (typeof comment === 'object') {
-                  return { ...comment, taskId: task._id };
-                } else {
-                  // Si les commentaires sont juste des IDs, on crée un objet fictif
-                  return { _id: comment, taskId: task._id, text: '', author: '', date: new Date() };
-                }
-              }) : [];
-            return [...acc, ...taskComments];
-          }
-          return acc;
-        }, []);
-        
-        setComments(allComments);
         setError(null);
       } catch (err) {
         console.error("Erreur lors du chargement des données :", err);
         setError("Erreur lors du chargement des données. Veuillez réessayer plus tard.");
-      } finally {
-        setLoading(false);
       }
     };
 
     fetchData();
   }, []);
-
-  // Gestion des nouvelles checklists
+  
   const handleCreateChecklist = async (checklistData) => {
     try {
       const newChecklist = await checklistService.createChecklist({
@@ -69,7 +39,7 @@ const Checkliste = () => {
         description: checklistData.description,
         status: checklistData.status || 'active',
         dueDate: checklistData.dueDate || new Date().toISOString().split('T')[0],
-
+        assignedTo: checklistData.assignedTo
       });
       
       setChecklists([...checklists, newChecklist]);
@@ -80,7 +50,6 @@ const Checkliste = () => {
     }
   };
 
-  // Gestion des nouvelles tâches
   const handleCreateTask = async (taskData) => {
     try {
       const newTask = await taskService.createTask({
@@ -93,7 +62,6 @@ const Checkliste = () => {
       
       setTasks([...tasks, newTask]);
       
-      // Mise à jour de la checklist pour y ajouter la référence à la tâche
       if (newTask.checklist) {
         const updatedChecklists = checklists.map(checklist => 
           checklist._id === newTask.checklist 
@@ -110,58 +78,19 @@ const Checkliste = () => {
     }
   };
 
-  // Gestion de l'ajout de commentaires
-  const handleAddComment = async (taskId, newCommentText) => {
-    try {
-      const result = await taskService.addCommentToTask(taskId, {
-        comment: newCommentText
-      });
-      
-      const newComment = {
-        _id: result.comment._id,
-        taskId: taskId,
-        author: result.comment.createdBy.name || 'Utilisateur',
-        date: result.comment.createdAt,
-        text: result.comment.comment,
-      };
-
-      setComments([...comments, newComment]);
-
-      // Mettre à jour l'état local des tâches pour inclure le nouvel ID de commentaire
-      setTasks(tasks.map(task =>
-        task._id === taskId ? { ...task, comments: [...(task.comments || []), newComment._id] } : task
-      ));
-
-      setShowNewCommentForm(false);
-    } catch (err) {
-      console.error("Erreur lors de l'ajout du commentaire :", err);
-      setError("Erreur lors de l'ajout du commentaire. Veuillez réessayer plus tard.");
-    }
-  };
-
-  // Gestion de la suppression de checklist
   const handleDeleteChecklist = async (checklistId, e) => {
     e.stopPropagation();
     
     try {
       await checklistService.deleteChecklist(checklistId);
       
-      // Filtrer les tâches associées à la checklist
-      const checklistTaskIds = checklists.find(cl => cl._id === checklistId)?.tasks || [];
+      // Remove this unused variable
+      // const checklistTaskIds = checklists.find(cl => cl._id === checklistId)?.tasks || [];
       
-      // Supprimer les commentaires associés aux tâches
-      const updatedComments = comments.filter(comment => {
-        const task = tasks.find(t => t._id === comment.taskId);
-        return !checklistTaskIds.includes(task?._id);
-      });
-      
-      // Supprimer les tâches associées
       const updatedTasks = tasks.filter(task => task.checklist !== checklistId);
       
-      // Supprimer la checklist
       const updatedChecklists = checklists.filter(checklist => checklist._id !== checklistId);
       
-      setComments(updatedComments);
       setTasks(updatedTasks);
       setChecklists(updatedChecklists);
     } catch (err) {
@@ -170,30 +99,22 @@ const Checkliste = () => {
     }
   };
 
-  // Gestion de la suppression de tâche
   const handleDeleteTask = async (taskId, e) => {
     e.stopPropagation();
     
     try {
       await taskService.deleteTask(taskId);
       
-      // Récupérer la tâche
       const taskToDelete = tasks.find(task => task._id === taskId);
       
-      // Supprimer les commentaires associés à la tâche
-      const updatedComments = comments.filter(comment => comment.taskId !== taskId);
-      
-      // Mettre à jour la checklist pour retirer la référence à la tâche
       const updatedChecklists = checklists.map(checklist => 
         checklist._id === taskToDelete?.checklist
           ? { ...checklist, tasks: checklist.tasks.filter(id => id !== taskId) }
           : checklist
       );
       
-      // Supprimer la tâche
       const updatedTasks = tasks.filter(task => task._id !== taskId);
       
-      setComments(updatedComments);
       setChecklists(updatedChecklists);
       setTasks(updatedTasks);
       
@@ -214,15 +135,6 @@ const Checkliste = () => {
     ? tasks.filter(task => task.checklist === selectedChecklist._id)
     : tasks;
 
-  // Récupérer les commentaires associés à la tâche sélectionnée
-  const selectedTaskComments = selectedTask 
-    ? comments.filter(comment => comment.taskId === selectedTask._id)
-    : [];
-
-  if (loading) {
-    return <div className="flex justify-center items-center h-screen">Chargement...</div>;
-  }
-
   if (error) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -241,9 +153,7 @@ const Checkliste = () => {
 
   return (
     <div className="flex h-screen bg-gray-100 text-gray-800">
-      {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top header */}
         <header className="bg-white shadow-md p-4">
           <div className="flex justify-between items-center">
             <div className="flex space-x-4">
@@ -284,7 +194,6 @@ const Checkliste = () => {
           </div>
         </header>
 
-        {/* Content area */}
         <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-4">
           {activeTab === 'checklists' && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -351,7 +260,6 @@ const Checkliste = () => {
         </main>
       </div>
 
-      {/* Task Details Sidebar - Shown when a task is selected */}
       {selectedTask && (
         <div className="w-80 bg-white border-l border-gray-200 overflow-y-auto">
           <div className="p-4 border-b border-gray-200 flex justify-between items-center">
@@ -385,41 +293,10 @@ const Checkliste = () => {
                 </span>
               </div>
             </div>
-            <div className="mt-6">
-              <div className="flex justify-between items-center mb-2">
-                <h5 className="font-semibold">Commentaires</h5>
-                <button
-                  className="text-blue-600 hover:text-blue-800 text-sm flex items-center"
-                  onClick={() => setShowNewCommentForm(true)}
-                >
-                  <PlusCircle size={14} className="mr-1" /> Ajouter
-                </button>
-              </div>
-
-              {selectedTaskComments && selectedTaskComments.length > 0 ? (
-                <div className="space-y-3">
-                  {selectedTaskComments.map(comment => (
-                    <div key={comment._id} className="p-3 bg-gray-50 rounded">
-                      <div className="flex items-center mb-1">
-                        <div className="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center mr-2">
-                          <User size={12} className="text-white" />
-                        </div>
-                        <span className="text-sm font-medium">{comment.author}</span>
-                        <span className="text-xs text-gray-500 ml-2">{new Date(comment.date).toLocaleDateString()}</span>
-                      </div>
-                      <p className="text-sm">{comment.text}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-gray-500 italic">Aucun commentaire pour cette tâche.</p>
-              )}
-            </div>
           </div>
         </div>
       )}
 
-      {/* Forms modals */}
       {showNewChecklistForm && (
         <Modal title="Nouvelle Checklist" onClose={() => setShowNewChecklistForm(false)}>
           <ChecklistForm onCancel={() => setShowNewChecklistForm(false)} onSubmit={handleCreateChecklist} />
@@ -436,21 +313,10 @@ const Checkliste = () => {
           />
         </Modal>
       )}
-
-      {showNewCommentForm && selectedTask && (
-        <Modal title="Ajouter un commentaire" onClose={() => setShowNewCommentForm(false)}>
-          <CommentForm
-            taskId={selectedTask._id}
-            onCancel={() => setShowNewCommentForm(false)}
-            onAddComment={handleAddComment}
-          />
-        </Modal>
-      )}
     </div>
   );
 };
 
-// Composant Card pour les Checklists
 const ChecklistCard = ({ checklist, tasks, onSelect, onDelete }) => {
   const checklistTasks = tasks.filter(task => task.checklist === checklist._id);
   const completedTasks = checklistTasks.filter(task => task.status === 'terminée').length;
@@ -500,7 +366,6 @@ const ChecklistCard = ({ checklist, tasks, onSelect, onDelete }) => {
   );
 };
 
-// Composant Card pour les Tâches
 const TaskCard = ({ task, onSelect, onDelete }) => {
   return (
     <div className="bg-white rounded-lg shadow overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onClick={onSelect}>
@@ -523,10 +388,6 @@ const TaskCard = ({ task, onSelect, onDelete }) => {
           <p className="text-gray-600 text-sm mt-1">{task.description}</p>
 
           <div className="mt-3 flex justify-between items-center text-sm text-gray-500">
-            <div className="flex items-center">
-              <MessageCircle size={14} className="mr-1" />
-              <span>{task.comments?.length || 0} commentaires</span>
-            </div>
             <div className="flex space-x-2">
               <button className="p-1 hover:text-blue-700" onClick={e => { e.stopPropagation(); }}>
                 <Edit size={16} />
@@ -542,7 +403,6 @@ const TaskCard = ({ task, onSelect, onDelete }) => {
   );
 };
 
-// Composant Modal
 const Modal = ({ title, children, onClose }) => {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -561,13 +421,13 @@ const Modal = ({ title, children, onClose }) => {
   );
 };
 
-// Formulaire pour créer une Checklist
-const ChecklistForm = ({ onCancel, onSubmit }) => {
+const ChecklistForm = ({ onCancel, onSubmit, users = [] }) => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     status: 'active',
-    dueDate: new Date().toISOString().split('T')[0]
+    dueDate: new Date().toISOString().split('T')[0],
+    assignedTo: ''
   });
 
   const handleChange = (e) => {
@@ -619,6 +479,31 @@ const ChecklistForm = ({ onCancel, onSubmit }) => {
         </select>
       </div>
       <div className="mb-4">
+        <label className="block text-gray-700 text-sm font-medium mb-1">Assigné à</label>
+        {users.length > 0 ? (
+          <select 
+            name="assignedTo"
+            value={formData.assignedTo}
+            onChange={handleChange}
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+          >
+            <option value="">Sélectionnez un utilisateur</option>
+            {users.map(user => (
+              <option key={user._id} value={user._id}>{user.name || user.email}</option>
+            ))}
+          </select>
+        ) : (
+          <input 
+            type="text" 
+            name="assignedTo"
+            value={formData.assignedTo}
+            onChange={handleChange}
+            placeholder="ID ou email de l'utilisateur"
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+          />
+        )}
+      </div>
+      <div className="mb-4">
         <label className="block text-gray-700 text-sm font-medium mb-1">Date d'échéance</label>
         <input 
           type="date" 
@@ -636,7 +521,6 @@ const ChecklistForm = ({ onCancel, onSubmit }) => {
   );
 };
 
-// Formulaire pour créer une Tâche
 const TaskForm = ({ onCancel, onSubmit, checklists, selectedChecklistId }) => {
   const [formData, setFormData] = useState({
     title: '',
@@ -734,37 +618,6 @@ const TaskForm = ({ onCancel, onSubmit, checklists, selectedChecklistId }) => {
         >
           Créer
         </button>
-      </div>
-    </form>
-  );
-};
-
-// Formulaire pour ajouter un commentaire
-const CommentForm = ({ taskId, onCancel, onAddComment }) => {
-  const [commentText, setCommentText] = useState('');
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (commentText.trim()) {
-      onAddComment(taskId, commentText);
-      setCommentText('');
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <div className="mb-4">
-        <label className="block text-gray-700 text-sm font-medium mb-1">Commentaire</label>
-        <textarea
-          className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
-          value={commentText}
-          onChange={(e) => setCommentText(e.target.value)}
-          required
-        />
-      </div>
-      <div className="flex justify-end">
-        <button type="button" className="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded mr-2" onClick={onCancel}>Annuler</button>
-        <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Ajouter</button>
       </div>
     </form>
   );

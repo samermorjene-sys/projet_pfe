@@ -15,6 +15,11 @@ import Checklist from "./components/checklist";
 import Chat from "./pages/Chat";
 import Listeutilisateur from "./pages/listeutilisateur";
 import Anomalie from "./components/anomalies";
+import Dashboardadmin from "./pages/AdminDashboard";
+import Tadmin from "./components/tadmin";
+import Calendar from "./components/calendar";
+import Static from "./components/static";
+import Notification from "./components/notification";
 
 
 const PrivateRoute = ({ children }) => {
@@ -41,6 +46,12 @@ function App() {
               <Route path="/chat" element={<Chat/>} />
               <Route path="/liste" element={<Listeutilisateur/>} />
               <Route path="/anomalie" element={<Anomalie/>} />
+              <Route path="/admintab" element={<Dashboardadmin/>} />
+              <Route path="/tadmin" element={<Tadmin/>} />
+              <Route path="/calendar" element={<Calendar/>} />
+              <Route path="/static" element={<Static/>} />
+              <Route path="/not" element={<Notification/>} />
+
 
                             
                             {/* Route protégée pour le technicien */}

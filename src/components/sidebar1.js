@@ -25,6 +25,7 @@ export default function Sidebar() {
       <div className={`sidebar-container ${isOpen ? "open" : ""}`}>
         <div className="sidebar-menu">
           <h2 className="sidebar-title">Menu principal</h2>
+          <SidebarLink to="/admintab" icon={<Users size={20} />} text="Page d'Accueil" location={location} />
           <SidebarLink to="/invitation" icon={<Users size={20} />} text="Invitations" location={location} />
           <SidebarLink to="/liste" icon={<Users size={20} />} text="Utilisateurs" location={location} />
           <SidebarLink to="/site" icon={<Settings size={20} />} text="Site" location={location} />

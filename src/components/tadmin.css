@@ -1,0 +1,52 @@
+/* Dashboard Styles */
+.dashboard-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dashboard-card {
+    background-color: #1E3A8A;
+    color: white;
+    border-radius: 0.75rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    width: 100%;
+    margin-bottom: 500px;
+    height: 70px;
+}
+.dashboard-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+}
+
+
+.dashboard-icon {
+    width: 2rem;
+    height: 2rem;
+    color: #93C5FD;
+    margin-left: -700px;
+    margin-top: 12px;
+    
+   
+}
+
+.welcome-heading {
+    font-size: 1.9rem;
+    font-style: italic;
+    margin-top: 12px;
+}
+
+.welcome-name {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #93C5FD;
+    margin: 0; /* Supprime la marge par défaut */
+   margin-top: 15px;
+   font-family: 'Playfair Display', Georgia, serif;
+}
+
+.dashboard-content {
+    text-align: center;
+}
+

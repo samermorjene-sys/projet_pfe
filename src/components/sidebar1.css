@@ -62,7 +62,7 @@
 
 /* Menu */
 .sidebar-menu {
-  margin-top: 2rem;
+  margin-top: 40px;
   opacity: 0;
   transform: translateY(-10px);
   transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
@@ -162,7 +162,7 @@
   justify-content: center;
   align-items: center;
   gap: 12px;
-  margin-top: 160px;
+  margin-top: 90px;
 }
 
 .bb .text {
