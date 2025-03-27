@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { PlusCircle, Trash2, Edit, Calendar, CheckSquare, Clock, List, AlertTriangle } from 'lucide-react';
-import { checklistService, taskService } from '../service/api';
+import React, { useState, useEffect ,useMemo} from 'react';
+import { PlusCircle, Trash2, Edit, Calendar, CheckSquare, Clock, List, AlertTriangle, Save, X } from 'lucide-react';
+import { checklistService, taskService, userService } from '../service/api';
+import Navbaracc from "../components/Navbaracc";
+import Sidebarsite from "../components/sidebar1"; 
 
 const Checkliste = () => {
   const [activeTab, setActiveTab] = useState('checklists');
@@ -9,9 +11,12 @@ const Checkliste = () => {
   const [selectedChecklist, setSelectedChecklist] = useState(null);
   const [selectedTask, setSelectedTask] = useState(null);
   const [showNewChecklistForm, setShowNewChecklistForm] = useState(false);
+  const [showEditChecklistForm, setShowEditChecklistForm] = useState(false);
   const [showNewTaskForm, setShowNewTaskForm] = useState(false);
   const [filterStatus, setFilterStatus] = useState('all');
   const [error, setError] = useState(null);
+  const [users, setUsers] = useState([]); // Add users state
+  const [editingTask, setEditingTask] = useState(null);
   
   useEffect(() => {
     const fetchData = async () => {
@@ -21,6 +26,10 @@ const Checkliste = () => {
         
         const tasksData = await taskService.getAllTasks();
         setTasks(tasksData);
+        
+        // Fetch users if user service is available
+        const usersData = await userService.getAllUsers(); // Assuming you have a userService
+        setUsers(usersData);
         
         setError(null);
       } catch (err) {
@@ -50,6 +59,34 @@ const Checkliste = () => {
     }
   };
 
+  const handleUpdateChecklist = async (checklistData) => {
+    try {
+      const updatedChecklist = await checklistService.updateChecklist(selectedChecklist._id, {
+        title: checklistData.title,
+        description: checklistData.description,
+        status: checklistData.status,
+        dueDate: checklistData.dueDate,
+        assignedTo: checklistData.assignedTo
+      });
+      
+      const updatedChecklists = checklists.map(cl => 
+        cl._id === updatedChecklist._id ? updatedChecklist : cl
+      );
+      
+      setChecklists(updatedChecklists);
+      setShowEditChecklistForm(false);
+      setSelectedChecklist(updatedChecklist);
+    } catch (err) {
+      console.error("Erreur lors de la mise à jour de la checklist :", err);
+      setError("Erreur lors de la mise à jour de la checklist. Veuillez réessayer plus tard.");
+    }
+  };
+  const handleEditChecklistClick = (checklist, e) => {
+    e.stopPropagation();
+    setSelectedChecklist(checklist);
+    setShowEditChecklistForm(true);
+  };
+
   const handleCreateTask = async (taskData) => {
     try {
       const newTask = await taskService.createTask({
@@ -77,6 +114,52 @@ const Checkliste = () => {
       setError("Erreur lors de la création de la tâche. Veuillez réessayer plus tard.");
     }
   };
+  const handleUpdateTask = async (taskData) => {
+    try {
+      const updatedTask = await taskService.updateTask(editingTask._id, {
+        title: taskData.title,
+        description: taskData.description,
+        status: taskData.status,
+        priority: taskData.priority,
+        checklistId: taskData.checklistId
+      });
+      
+      // Update tasks list
+      const updatedTasks = tasks.map(task => 
+        task._id === updatedTask._id ? updatedTask : task
+      );
+      
+      setTasks(updatedTasks);
+      
+      // Update checklist if necessary
+      if (updatedTask.checklist !== editingTask.checklist) {
+        const updatedChecklists = checklists.map(checklist => {
+          if (checklist._id === editingTask.checklist) {
+            return {
+              ...checklist, 
+              tasks: checklist.tasks.filter(id => id !== editingTask._id)
+            };
+          }
+          if (checklist._id === updatedTask.checklist) {
+            return {
+              ...checklist, 
+              tasks: [...(checklist.tasks || []), updatedTask._id]
+            };
+          }
+          return checklist;
+        });
+        
+        setChecklists(updatedChecklists);
+      }
+      
+      setEditingTask(null);
+      setSelectedTask(updatedTask);
+    } catch (err) {
+      console.error("Erreur lors de la mise à jour de la tâche :", err);
+      setError("Erreur lors de la mise à jour de la tâche. Veuillez réessayer plus tard.");
+    }
+  };
+  
 
   const handleDeleteChecklist = async (checklistId, e) => {
     e.stopPropagation();
@@ -152,47 +235,55 @@ const Checkliste = () => {
   }
 
   return (
-    <div className="flex h-screen bg-gray-100 text-gray-800">
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="bg-white shadow-md p-4">
-          <div className="flex justify-between items-center">
-            <div className="flex space-x-4">
-              <button
-                className={`p-2 rounded ${activeTab === 'checklists' ? 'bg-blue-600 text-white' : 'hover:bg-blue-100 text-blue-800'}`}
-                onClick={() => setActiveTab('checklists')}
-              >
-                <List size={18} className="mr-2 inline" /> Checklists
-              </button>
-              <button
-                className={`p-2 rounded ${activeTab === 'tasks' ? 'bg-blue-600 text-white' : 'hover:bg-blue-100 text-blue-800'}`}
-                onClick={() => setActiveTab('tasks')}
-              >
-                <CheckSquare size={18} className="mr-2 inline" /> Tâches
-              </button>
-            </div>
-            <div className="flex items-center">
-              <div className="mr-4">
-                <select
-                  className="bg-white border border-gray-300 rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  value={filterStatus}
-                  onChange={(e) => setFilterStatus(e.target.value)}
-                >
-                  <option value="all">Tous les statuts</option>
-                  <option value="active">Active</option>
-                  <option value="en cours">En cours</option>
-                  <option value="terminée">Terminée</option>
-                </select>
-              </div>
-              <button
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center"
-                onClick={() => activeTab === 'checklists' ? setShowNewChecklistForm(true) : setShowNewTaskForm(true)}
-              >
-                <PlusCircle size={18} className="mr-1" />
-                {activeTab === 'checklists' ? 'Nouvelle Checklist' : 'Nouvelle Tâche'}
-              </button>
-            </div>
+<div className="flex h-screen bg-gray-100 text-gray-800 mt-[90px] w-[calc(100%-260px)] ml-auto">
+         <Navbaracc />
+         <Sidebarsite />
+  <div className="flex-1 flex flex-col overflow-hidden">
+    <header className="bg-white shadow-md p-4">
+      <div className="flex justify-between items-center">
+        <div className="flex space-x-4">
+          <button
+            className={`p-2 rounded 
+              ${activeTab === 'checklists' 
+                ? 'bg-gradient-to-r from-[#1d4ed8] to-[#1e3a8a] text-white' 
+                : 'hover:bg-blue-100 text-blue-800'}`}
+            onClick={() => setActiveTab('checklists')}
+          >
+            <List size={18} className="mr-2 inline" /> Checklists
+          </button>
+          <button
+            className={`p-2 rounded 
+              ${activeTab === 'tasks' 
+                ? 'bg-gradient-to-r from-[#1d4ed8] to-[#1e3a8a] text-white' 
+                : 'hover:bg-blue-100 text-blue-800'}`}
+            onClick={() => setActiveTab('tasks')}
+          >
+            <CheckSquare size={18} className="mr-2 inline" /> Tâches
+          </button>
+        </div>
+        <div className="flex items-center">
+          <div className="mr-4">
+            <select
+              className="bg-white border border-gray-300 rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+            >
+              <option value="all">Tous les statuts</option>
+              <option value="active">Active</option>
+              <option value="en cours">En cours</option>
+              <option value="terminée">Terminée</option>
+            </select>
           </div>
-        </header>
+          <button
+            className="bg-gradient-to-r from-[#1d4ed8] to-[#1e3a8a] hover:from-[#1e3a8a] hover:to-[#1d4ed8] text-white px-4 py-2 rounded flex items-center"
+            onClick={() => activeTab === 'checklists' ? setShowNewChecklistForm(true) : setShowNewTaskForm(true)}
+          >
+            <PlusCircle size={18} className="mr-1" />
+            {activeTab === 'checklists' ? 'Nouvelle Checklist' : 'Nouvelle Tâche'}
+          </button>
+        </div>
+      </div>
+    </header>
 
         <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-4">
           {activeTab === 'checklists' && (
@@ -208,6 +299,7 @@ const Checkliste = () => {
                       setActiveTab('tasks');
                     }}
                     onDelete={(e) => handleDeleteChecklist(checklist._id, e)}
+                    onEdit={(e) => handleEditChecklistClick(checklist, e)} // New edit handler
                   />
                 ))
               ) : (
@@ -239,10 +331,14 @@ const Checkliste = () => {
                 {filteredTasks.length > 0 ? (
                   filteredTasks.map(task => (
                     <TaskCard
-                      key={task._id}
-                      task={task}
-                      onSelect={() => setSelectedTask(task)}
-                      onDelete={(e) => handleDeleteTask(task._id, e)}
+                    key={task._id}
+                    task={task}
+                    onSelect={() => setSelectedTask(task)}
+                    onDelete={(e) => handleDeleteTask(task._id, e)}
+                    onEdit={(task) => {
+                      setSelectedTask(task);
+                      setEditingTask(task);
+                    }}
                     />
                   ))
                 ) : (
@@ -261,45 +357,91 @@ const Checkliste = () => {
       </div>
 
       {selectedTask && (
-        <div className="w-80 bg-white border-l border-gray-200 overflow-y-auto">
-          <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-            <h3 className="font-semibold">Détails de la Tâche</h3>
-            <button onClick={() => setSelectedTask(null)} className="text-gray-500 hover:text-gray-700">
+    <div className="w-96 bg-white border-l border-gray-200 overflow-y-auto">
+      {editingTask ? (
+        <TaskDetailEditForm 
+          task={editingTask} 
+          checklists={checklists}
+          onCancel={() => {
+            setEditingTask(null);
+          }}
+          onSubmit={handleUpdateTask}
+        />
+      ) : (
+        <div>
+          <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gradient-to-r from-blue-600 to-blue-800">
+            <h3 className="font-semibold text-white">Détails de la Tâche</h3>
+            <button 
+              onClick={() => setSelectedTask(null)} 
+              className="text-white hover:text-gray-200"
+            >
               &times;
             </button>
           </div>
-          <div className="p-4">
-            <h4 className="text-lg font-semibold text-blue-800">{selectedTask.title}</h4>
-            <div className="mt-2 p-2 bg-gray-50 rounded text-gray-700">{selectedTask.description}</div>
+          <div className="p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h4 className="text-xl font-bold text-blue-900">{selectedTask.title}</h4>
+              <button 
+                onClick={() => setEditingTask(selectedTask)}
+                className="text-blue-600 hover:text-blue-800"
+              >
+                <Edit size={20} />
+              </button>
+            </div>
 
-            <div className="mt-4">
-              <div className="flex items-center text-sm mb-2">
-                <Clock size={16} className="mr-2 text-gray-500" />
-                <span className={`px-2 py-1 rounded text-xs ${selectedTask.status === 'terminée' ? 'bg-green-100 text-green-800' :
+            <div className="bg-gray-50 rounded-lg p-4 mb-4">
+              <p className="text-gray-700">{selectedTask.description || 'Aucune description'}</p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 mb-4">
+              <div className="bg-blue-50 rounded-lg p-3">
+                <div className="flex items-center mb-1">
+                  <Clock size={16} className="mr-2 text-blue-600" />
+                  <span className="text-sm font-medium text-gray-700">Statut</span>
+                </div>
+                <span className={`px-2 py-1 rounded text-xs ${
+                  selectedTask.status === 'terminée' ? 'bg-green-100 text-green-800' :
                   selectedTask.status === 'en cours' ? 'bg-yellow-100 text-yellow-800' :
-                    'bg-gray-100 text-gray-800'
-                  }`}>
+                  'bg-gray-100 text-gray-800'
+                }`}>
                   {selectedTask.status}
                 </span>
               </div>
 
-              <div className="flex items-center text-sm mb-2">
-                <AlertTriangle size={16} className="mr-2 text-gray-500" />
-                <span className={`px-2 py-1 rounded text-xs ${selectedTask.priority === 'haute' ? 'bg-red-100 text-red-800' :
+              <div className="bg-blue-50 rounded-lg p-3">
+                <div className="flex items-center mb-1">
+                  <AlertTriangle size={16} className="mr-2 text-blue-600" />
+                  <span className="text-sm font-medium text-gray-700">Priorité</span>
+                </div>
+                <span className={`px-2 py-1 rounded text-xs ${
+                  selectedTask.priority === 'haute' ? 'bg-red-100 text-red-800' :
                   selectedTask.priority === 'moyenne' ? 'bg-yellow-100 text-yellow-800' :
-                    'bg-blue-100 text-blue-800'
-                  }`}>
-                  Priorité: {selectedTask.priority}
+                  'bg-blue-100 text-blue-800'
+                }`}>
+                  {selectedTask.priority}
                 </span>
               </div>
             </div>
           </div>
         </div>
       )}
+    </div>
+  )}
+
 
       {showNewChecklistForm && (
         <Modal title="Nouvelle Checklist" onClose={() => setShowNewChecklistForm(false)}>
-          <ChecklistForm onCancel={() => setShowNewChecklistForm(false)} onSubmit={handleCreateChecklist} />
+          <ChecklistForm onCancel={() => setShowNewChecklistForm(false)} onSubmit={handleCreateChecklist} users={users} />
+        </Modal>
+      )}
+       {showEditChecklistForm && (
+        <Modal title="Modifier la Checklist" onClose={() => setShowEditChecklistForm(false)}>
+          <ChecklistForm 
+            onCancel={() => setShowEditChecklistForm(false)} 
+            onSubmit={handleUpdateChecklist}
+            users={users}
+            initialData={selectedChecklist}
+          />
         </Modal>
       )}
 
@@ -317,7 +459,13 @@ const Checkliste = () => {
   );
 };
 
-const ChecklistCard = ({ checklist, tasks, onSelect, onDelete }) => {
+const ChecklistCard = ({ 
+  checklist, 
+  tasks, 
+  onSelect, 
+  onDelete, 
+  onEdit // New prop for edit handler
+}) => {
   const checklistTasks = tasks.filter(task => task.checklist === checklist._id);
   const completedTasks = checklistTasks.filter(task => task.status === 'terminée').length;
   const progress = checklistTasks.length > 0 ? (completedTasks / checklistTasks.length) * 100 : 0;
@@ -353,10 +501,19 @@ const ChecklistCard = ({ checklist, tasks, onSelect, onDelete }) => {
             <span>{new Date(checklist.dueDate).toLocaleDateString()}</span>
           </div>
           <div className="flex space-x-2">
-            <button className="p-1 hover:text-blue-700" onClick={e => { e.stopPropagation(); }}>
+            <button 
+              className="p-1 hover:text-blue-700" 
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit(e);
+              }}
+            >
               <Edit size={16} />
             </button>
-            <button className="p-1 hover:text-red-600" onClick={onDelete}>
+            <button 
+              className="p-1 hover:text-red-600" 
+              onClick={onDelete}
+            >
               <Trash2 size={16} />
             </button>
           </div>
@@ -366,21 +523,26 @@ const ChecklistCard = ({ checklist, tasks, onSelect, onDelete }) => {
   );
 };
 
-const TaskCard = ({ task, onSelect, onDelete }) => {
+const TaskCard = ({ task, onSelect, onDelete, onEdit }) => {
   return (
-    <div className="bg-white rounded-lg shadow overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onClick={onSelect}>
+    <div 
+      className="bg-white rounded-lg shadow overflow-hidden cursor-pointer hover:shadow-md transition-shadow" 
+      onClick={onSelect}
+    >
       <div className="flex">
-        <div className={`w-2 ${task.priority === 'haute' ? 'bg-red-500' :
+        <div className={`w-2 ${
+          task.priority === 'haute' ? 'bg-red-500' :
           task.priority === 'moyenne' ? 'bg-yellow-500' :
-            'bg-blue-500'
-          }`}></div>
+          'bg-blue-500'
+        }`}></div>
         <div className="p-4 flex-1">
           <div className="flex justify-between items-start">
             <h3 className="font-semibold text-blue-900">{task.title}</h3>
-            <span className={`text-xs px-2 py-1 rounded ${task.status === 'terminée' ? 'bg-green-100 text-green-800' :
+            <span className={`text-xs px-2 py-1 rounded ${
+              task.status === 'terminée' ? 'bg-green-100 text-green-800' :
               task.status === 'en cours' ? 'bg-yellow-100 text-yellow-800' :
-                'bg-gray-100 text-gray-800'
-              }`}>
+              'bg-gray-100 text-gray-800'
+            }`}>
               {task.status}
             </span>
           </div>
@@ -389,10 +551,19 @@ const TaskCard = ({ task, onSelect, onDelete }) => {
 
           <div className="mt-3 flex justify-between items-center text-sm text-gray-500">
             <div className="flex space-x-2">
-              <button className="p-1 hover:text-blue-700" onClick={e => { e.stopPropagation(); }}>
+              <button 
+                className="p-1 hover:text-blue-700" 
+                onClick={e => { 
+                  e.stopPropagation(); 
+                  onEdit(task);
+                }}
+              >
                 <Edit size={16} />
               </button>
-              <button className="p-1 hover:text-red-600" onClick={onDelete}>
+              <button 
+                className="p-1 hover:text-red-600" 
+                onClick={onDelete}
+              >
                 <Trash2 size={16} />
               </button>
             </div>
@@ -403,31 +574,13 @@ const TaskCard = ({ task, onSelect, onDelete }) => {
   );
 };
 
-const Modal = ({ title, children, onClose }) => {
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg w-full max-w-md">
-        <div className="flex justify-between items-center p-4 border-b">
-          <h3 className="font-semibold text-lg">{title}</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            &times;
-          </button>
-        </div>
-        <div className="p-4">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const ChecklistForm = ({ onCancel, onSubmit, users = [] }) => {
+const TaskDetailEditForm = ({ task, checklists, onCancel, onSubmit }) => {
   const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    status: 'active',
-    dueDate: new Date().toISOString().split('T')[0],
-    assignedTo: ''
+    title: task.title,
+    description: task.description,
+    status: task.status,
+    priority: task.priority,
+    checklistId: task.checklist
   });
 
   const handleChange = (e) => {
@@ -442,6 +595,184 @@ const ChecklistForm = ({ onCancel, onSubmit, users = [] }) => {
     e.preventDefault();
     onSubmit(formData);
   };
+
+  return (
+    <div className="p-6">
+      <form onSubmit={handleSubmit}>
+        <div className="mb-4">
+          <label className="block text-gray-700 text-sm font-medium mb-2">Titre</label>
+          <input 
+            type="text" 
+            name="title"
+            value={formData.title}
+            onChange={handleChange}
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            required
+          />
+        </div>
+
+        <div className="mb-4">
+          <label className="block text-gray-700 text-sm font-medium mb-2">Checklist</label>
+          <select 
+            name="checklistId"
+            value={formData.checklistId}
+            onChange={handleChange}
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            required
+          >
+            {checklists.map(checklist => (
+              <option key={checklist._id} value={checklist._id}>
+                {checklist.title}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="mb-4">
+          <label className="block text-gray-700 text-sm font-medium mb-2">Description</label>
+          <textarea 
+            name="description"
+            value={formData.description}
+            onChange={handleChange}
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            rows="4"
+          />
+        </div>
+
+        <div className="mb-4">
+          <label className="block text-gray-700 text-sm font-medium mb-2">Statut</label>
+          <select 
+            name="status"
+            value={formData.status}
+            onChange={handleChange}
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+          >
+            <option value="en attente">En attente</option>
+            <option value="en cours">En cours</option>
+            <option value="terminée">Terminée</option>
+          </select>
+        </div>
+
+        <div className="mb-4">
+          <label className="block text-gray-700 text-sm font-medium mb-2">Priorité</label>
+          <select 
+            name="priority"
+            value={formData.priority}
+            onChange={handleChange}
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
+          >
+            <option value="basse">Basse</option>
+            <option value="moyenne">Moyenne</option>
+            <option value="haute">Haute</option>
+          </select>
+        </div>
+
+        <div className="flex justify-end space-x-2">
+          <button 
+            type="button" 
+            onClick={onCancel}
+            className="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded flex items-center"
+          >
+            <X size={16} className="mr-2" /> Annuler
+          </button>
+          <button 
+            type="submit" 
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center"
+          >
+            <Save size={16} className="mr-2" /> Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+const Modal = ({ title, children, onClose }) => {
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50">
+      <div className="bg-white bg-opacity-90 rounded-lg shadow-lg w-full max-w-md">
+        <div 
+          className="flex justify-between items-center p-4 border-b border-gray-200"
+          style={{
+            background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
+            backgroundClip: 'border-box'
+          }}
+        >
+          <h3 className="font-semibold text-lg text-white">{title}</h3>
+          <button 
+            onClick={onClose} 
+            className="text-white hover:text-gray-200"
+          >
+            &times;
+          </button>
+        </div>
+        <div className="p-4">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+const ChecklistForm = ({ 
+  onCancel, 
+  onSubmit, 
+  users = [], 
+  initialData = null 
+}) => {
+  const [formData, setFormData] = useState({
+    title: initialData?.title || '',
+    description: initialData?.description || '',
+    status: initialData?.status || 'active',
+    dueDate: initialData?.dueDate 
+      ? new Date(initialData.dueDate).toISOString().split('T')[0] 
+      : new Date().toISOString().split('T')[0],
+    assignedTo: initialData?.assignedTo || []
+  });
+
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value
+    });
+  };
+
+  const handleUserSelection = (userId) => {
+    setFormData(prevData => {
+      const currentAssignedTo = Array.isArray(prevData.assignedTo) 
+        ? prevData.assignedTo 
+        : (prevData.assignedTo ? [prevData.assignedTo] : []);
+      
+      const updatedAssignedTo = currentAssignedTo.includes(userId)
+        ? currentAssignedTo.filter(id => id !== userId)
+        : [...currentAssignedTo, userId];
+      
+      return {
+        ...prevData,
+        assignedTo: updatedAssignedTo
+      };
+    });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  // Filtrer les utilisateurs en fonction du terme de recherche
+  const filteredUsers = useMemo(() => {
+    if (!searchTerm) return users;
+    
+    const lowerSearchTerm = searchTerm.toLowerCase();
+    return users.filter(user => 
+      user.name.toLowerCase().includes(lowerSearchTerm) ||
+      user.siteName.toLowerCase().includes(lowerSearchTerm)
+    );
+  }, [users, searchTerm]);
 
   return (
     <form onSubmit={handleSubmit}>
@@ -479,28 +810,42 @@ const ChecklistForm = ({ onCancel, onSubmit, users = [] }) => {
         </select>
       </div>
       <div className="mb-4">
-        <label className="block text-gray-700 text-sm font-medium mb-1">Assigné à</label>
-        {users.length > 0 ? (
-          <select 
-            name="assignedTo"
-            value={formData.assignedTo}
-            onChange={handleChange}
-            className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
-          >
-            <option value="">Sélectionnez un utilisateur</option>
-            {users.map(user => (
-              <option key={user._id} value={user._id}>{user.name || user.email}</option>
-            ))}
-          </select>
-        ) : (
+        <label className="block text-gray-700 text-sm font-medium mb-1">Assigné à (plusieurs choix possibles)</label>
+        <div className="mb-2">
           <input 
             type="text" 
-            name="assignedTo"
-            value={formData.assignedTo}
-            onChange={handleChange}
-            placeholder="ID ou email de l'utilisateur"
+            placeholder="Rechercher des utilisateurs..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600"
           />
+        </div>
+        <div className="border border-gray-300 rounded px-3 py-2 max-h-24 overflow-y-auto">
+          {filteredUsers.length === 0 ? (
+            <div className="text-gray-500 text-center py-2">
+              Aucun utilisateur trouvé
+            </div>
+          ) : (
+            filteredUsers.map(user => (
+              <div key={user._id} className="flex items-center mb-2">
+                <input 
+                  type="checkbox" 
+                  id={`user-${user._id}`}
+                  checked={Array.isArray(formData.assignedTo) && formData.assignedTo.includes(user._id)}
+                  onChange={() => handleUserSelection(user._id)}
+                  className="mr-2"
+                />
+                <label htmlFor={`user-${user._id}`} className="text-gray-700 flex-grow">
+                  {user.name} ({user.siteName})
+                </label>
+              </div>
+            ))
+          )}
+        </div>
+        {formData.assignedTo.length > 0 && (
+          <div className="mt-2 text-sm text-gray-600">
+            {formData.assignedTo.length} utilisateur(s) sélectionné(s)
+          </div>
         )}
       </div>
       <div className="mb-4">
@@ -514,13 +859,23 @@ const ChecklistForm = ({ onCancel, onSubmit, users = [] }) => {
         />
       </div>
       <div className="flex justify-end">
-        <button type="button" className="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded mr-2" onClick={onCancel}>Annuler</button>
-        <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Créer</button>
+        <button 
+          type="button" 
+          className="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded mr-2" 
+          onClick={onCancel}
+        >
+          Annuler
+        </button>
+        <button 
+          type="submit" 
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded"
+        >
+          {initialData ? 'Mettre à jour' : 'Créer'}
+        </button>
       </div>
     </form>
   );
 };
-
 const TaskForm = ({ onCancel, onSubmit, checklists, selectedChecklistId }) => {
   const [formData, setFormData] = useState({
     title: '',

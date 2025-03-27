@@ -25,15 +25,15 @@ export default function Sidebar() {
       <div className={`sidebar-container ${isOpen ? "open" : ""}`}>
         <div className="sidebar-menu">
           <h2 className="sidebar-title">Menu principal</h2>
-          <SidebarLink to="/menu" icon={<Users size={20} />} text="menu" location={location} />
+          <SidebarLink to="/techtab" icon={<Users size={20} />} text="menu" location={location} />
           <SidebarLink to="/tablau de board" icon={<Users size={20} />} text="tablau de board" location={location} />
           
           <h2 className="sidebar-title">Travail</h2>
           <SidebarLink to="/checklist" icon={<Settings size={20} />} text="ma checkliste" location={location} />
-          <SidebarLink to="/anomalie" icon={<List size={20} />} text="les anomalies" location={location} />
+          <SidebarLink to="/anomalietech" icon={<List size={20} />} text="les anomalies" location={location} />
 
           <h2 className="sidebar-title">Discussion</h2>
-          <SidebarLink to="/chat" icon={<MessageCircle size={20} />} text="Chat" location={location} />
+          <SidebarLink to="/chattech" icon={<MessageCircle size={20} />} text="Chat" location={location} />
           <SidebarLink to="/Chatbot" icon={<MessageCircle size={20} />} text="ChatTech" location={location} />
            
 

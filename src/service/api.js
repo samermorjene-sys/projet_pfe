@@ -91,6 +91,7 @@ export const taskService = {
     const response = await fetch(`${API_BASE_URL}/tasks/${id}`, {
       method: "PUT",
       headers: {
+        "Content-Type": "application/json",
         Authorization: token,
       },
       body: JSON.stringify(taskData),
@@ -125,7 +126,7 @@ export const taskService = {
 export const userService = {
   getAllUsers: async () => {
     const token = sessionStorage.getItem("token");
-    const response = await fetch(`http://localhost:3000/authRoutes/me`, {
+    const response = await fetch(`http://localhost:3000/api/liste/user`, {
       headers: { Authorization: token },
     });
     return response.json();

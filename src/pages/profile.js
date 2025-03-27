@@ -187,19 +187,19 @@ const Profile = () => {
                       <div className="profile-info-item">
                         <div className="profile-info-label">Rôle:</div>
                         <div className="profile-info-value">
-                          <span className="role-badge">{user.role}</span>
+                          <span className="role-badgee">{user.role}</span>
                         </div>
                       </div>
                       <div className="profile-info-item">
                         <div className="profile-info-label">Statut:</div>
                         <div className="profile-info-value">
                           <span
-                            className={`status-badge ${
+                            className={`status-badgee ${
                               user.status === "actif"
-                                ? "status-active"
+                                ? "status-activee"
                                 : user.status === "inactif"
-                                ? "status-inactive"
-                                : "status-pending"
+                                ? "status-inactivee"
+                                : "status-pendingg"
                             }`}
                           >
                             {user.status}

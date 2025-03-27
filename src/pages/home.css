@@ -124,7 +124,7 @@
   border-color: #fff9;
 }
 
-.home-button:hover .icon {
+.home-button:hover .iconhome {
   transform: translate(4px);
 }
 
@@ -186,7 +186,7 @@
   border-color: #fff9;
 }
 
-.home-button2:hover .icon {
+.home-button2:hover .iconhome {
   transform: translate(4px);
 }
 
@@ -263,7 +263,7 @@
 }
 /*foctionnalité*/
 
-.features-container {
+.features-containerhome {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
@@ -275,7 +275,7 @@
 
 
 /* Style des cartes */
-.feature-card {
+.feature-cardhome {
   width: 200px;
   border: 1px solid #00AEEF;
   border-radius: 10px;
@@ -285,13 +285,13 @@
   transition: transform 0.5s, box-shadow 0.2s;
   position: relative;
 }
-.feature-card:hover {
+.feature-cardhome:hover {
   background-color: rgb(255, 255, 255); 
   
 }
 
 /* Effet au survol */
-.feature-card:hover {
+.feature-cardhome:hover {
   transform: translateY(-10px);
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
   transform: scale(1.1);
@@ -310,7 +310,7 @@
 }
 
 /* Icônes */
-.icon {
+.iconhome {
   font-size: 30px;
   margin-bottom: 10px;
 }
@@ -363,7 +363,7 @@ p {
   border-color: #fff9;
 }
 
-.registerfonc:hover .icon {
+.registerfonc:hover .iconhome {
   transform: translate(4px);
 }
 
@@ -502,7 +502,7 @@ p {
   border-color: #fff9;
 }
 
-.buttonnn:hover .icon {
+.buttonnn:hover .iconhome {
   transform: translate(4px);
 }
 

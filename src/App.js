@@ -20,6 +20,9 @@ import Tadmin from "./components/tadmin";
 import Calendar from "./components/calendar";
 import Static from "./components/static";
 import Notification from "./components/notification";
+import Dashboardtech from "./pages/TechnicianDashboard";
+import Chattech from "./pages/chattech";
+import Anomalietech from "./components/anomalietechnicien";
 
 
 const PrivateRoute = ({ children }) => {
@@ -51,6 +54,11 @@ function App() {
               <Route path="/calendar" element={<Calendar/>} />
               <Route path="/static" element={<Static/>} />
               <Route path="/not" element={<Notification/>} />
+              <Route path="/techtab" element={<Dashboardtech/>} />
+              <Route path="/chattech" element={<Chattech/>} />
+              <Route path="/anomalietech" element={<Anomalietech/>} />
+
+              
 
 
                             

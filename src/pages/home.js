@@ -66,30 +66,30 @@ const Home = () => {
       </div>
 
       {/* Section des fonctionnalités */}
-      <div data-aos="fade-down" data-aos-delay="300" data-aos-easing="ease-in-out" className="features-container">
-          <div className="feature-card">
+      <div data-aos="fade-down" data-aos-delay="300" data-aos-easing="ease-in-out" className="features-containerhome">
+          <div className="feature-cardhome">
           <div className="circle"></div>
-          <img src={i2} className="icon" alt="Feature 2" />
-          <p className="auth">Authentification sécurisée</p>
+          <img src={i2} className="iconhome" alt="Feature 2" />
+          <p className="authhome">Authentification sécurisée</p>
         </div>
-        <div className="feature-card">
+        <div className="feature-cardhome">
           <div className="circle"></div>
-          <img src={i3} className="icon" alt="Feature 3" />
+          <img src={i3} className="iconhome" alt="Feature 3" />
           <p>Gestion des tâches et interventions des salles de serveurs</p>
         </div>
-        <div className="feature-card">
+        <div className="feature-cardhome">
           <div className="circle"></div>
-          <img src={i1} className="icon" alt="Feature 1" />
+          <img src={i1} className="iconhome" alt="Feature 1" />
           <p>Supervision des salles de serveurs et data centers</p>
         </div>
-        <div className="feature-card">
+        <div className="feature-cardhome">
           <div className="circle"></div>
-          <img src={i4} className="icon" alt="Feature 4" />
+          <img src={i4} className="iconhome" alt="Feature 4" />
           <p>Suivi des incidents et résolution des problèmes</p>
         </div>
-        <div className="feature-card">
+        <div className="feature-cardhome">
           <div className="circle"></div>
-          <img src={i5} className="icon" alt="Feature 5" />
+          <img src={i5} className="iconhome" alt="Feature 5" />
           <p>Notifications et alertes en temps réel</p>
         </div>
       </div>
