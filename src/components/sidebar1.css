@@ -174,3 +174,27 @@
   transform: scale(1.2);
   animation: sparkleMove 2s infinite ease-in-out;
 }
+.bbbb {
+  background: linear-gradient(0deg, #001e71, #1a4ce2); /* Dégradé bleu roi */
+  box-shadow: inset 0px 1px 0px 0px rgba(255, 255, 255, 0.4),
+              0px 0px 180px 0px #4169E1; /* Ombre bleu roi */
+  transform: translateY(-2px);
+  border: none;
+  width: 13em;
+  height: 3em;
+  border-radius: 3em;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 190px;
+}
+.bbbb .text {
+  color: white;
+}
+
+.bbbb .sparkle {
+  fill: white;
+  transform: scale(1.2);
+  animation: sparkleMove 2s infinite ease-in-out;
+}

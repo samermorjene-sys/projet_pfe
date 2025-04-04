@@ -6,7 +6,7 @@ const styles = {
     minHeight: '30vh',
     backgroundColor: '#f9fafb',
     padding: '5px',
-    marginTop: '-330px', 
+    marginTop: '-300px', 
     marginRight: '350px', 
     
   },

@@ -23,6 +23,7 @@ import Notification from "./components/notification";
 import Dashboardtech from "./pages/TechnicianDashboard";
 import Chattech from "./pages/chattech";
 import Anomalietech from "./components/anomalietechnicien";
+import Checklisttech from "./components/checklisttechnicien";
 
 
 const PrivateRoute = ({ children }) => {
@@ -57,6 +58,7 @@ function App() {
               <Route path="/techtab" element={<Dashboardtech/>} />
               <Route path="/chattech" element={<Chattech/>} />
               <Route path="/anomalietech" element={<Anomalietech/>} />
+              <Route path="/checklisttech" element={<Checklisttech/>} />
 
               
 

@@ -10,6 +10,14 @@ export const checklistService = {
     return response.json();
   },
 
+  getChecklistsByUser: async () => {
+    const token = sessionStorage.getItem("token");
+    const response = await fetch(`${API_BASE_URL}/checklists/my-checklists`, {
+      headers: { Authorization: token },
+    });
+    return response.json();
+  },
+
   getChecklistById: async (id) => {
     const token = sessionStorage.getItem("token");
     const response = await fetch(`${API_BASE_URL}/checklists/${id}`, {

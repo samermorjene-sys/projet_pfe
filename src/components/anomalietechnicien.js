@@ -71,7 +71,7 @@ const AnomaliesPagee = () => {
   // Fetch all anomalies
   const fetchAnomalies = async () => {
     try {
-      const response = await fetch('http://localhost:3000/api/anomalies', {
+      const response = await fetch('http://localhost:3000/api/anomalies/myanomalie', {
         method: 'GET',
         headers
       });
