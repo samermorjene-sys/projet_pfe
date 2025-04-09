@@ -1,154 +1,187 @@
-import React, { useState } from 'react';
-import { Bell, X, CheckCircle, AlertTriangle, Info, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Bell,  AlertTriangle, MessageSquare, MapPin, FileCheck, Users } from 'lucide-react';
 
-// Types de notifications avec des styles personnalisés
-const NotificationTypes = {
-  SUCCESS: {
-    type: 'success',
-    icon: CheckCircle,
-    colors: {
-      bg: 'bg-emerald-50',
-      border: 'border-emerald-200',
-      text: 'text-emerald-700',
-      iconBg: 'bg-emerald-100'
-    }
-  },
-  ERROR: {
-    type: 'error',
-    icon: AlertCircle,
-    colors: {
-      bg: 'bg-red-50',
-      border: 'border-red-200',
-      text: 'text-red-700',
-      iconBg: 'bg-red-100'
-    }
-  },
-  WARNING: {
-    type: 'warning',
-    icon: AlertTriangle,
-    colors: {
-      bg: 'bg-amber-50',
-      border: 'border-amber-200',
-      text: 'text-amber-700',
-      iconBg: 'bg-amber-100'
-    }
-  },
-  INFO: {
-    type: 'info',
-    icon: Info,
-    colors: {
-      bg: 'bg-blue-50',
-      border: 'border-blue-200',
-      text: 'text-blue-700',
-      iconBg: 'bg-blue-100'
-    }
-  }
-};
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000/api';
 
 const NotificationCard = () => {
-  const [notifications, setNotifications] = useState([
-    {
-      id: 1,
-      title: 'Mise à jour disponible',
-      message: 'Une nouvelle version de l\'application est prête à être installée.',
-      type: NotificationTypes.INFO,
-      timestamp: '2 min'
-    },
-    {
-      id: 2,
-      title: 'Tâche terminée',
-      message: 'Votre rapport a été généré avec succès.',
-      type: NotificationTypes.SUCCESS,
-      timestamp: '10 min'
-    },
-    {
-      id: 3,
-      title: 'Abonnement',
-      message: 'Votre abonnement arrive à expiration dans 7 jours.',
-      type: NotificationTypes.WARNING,
-      timestamp: '1 heure'
-    }
-  ]);
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Supprimer une notification
-  const removeNotification = (id) => {
-    setNotifications(notifications.filter(notif => notif.id !== id));
+  useEffect(() => {
+    fetchNotifications();
+  }, []);
+
+  const fetchNotifications = async () => {
+    try {
+      setLoading(true);
+      const token = sessionStorage.getItem("token");
+      const response = await fetch(`${API_BASE_URL}/notifications`, {
+        headers: { Authorization: token },
+      });
+      
+      if (!response.ok) {
+        throw new Error('Erreur lors du chargement des notifications');
+      }
+      
+      const data = await response.json();
+      setNotifications(data);
+      setLoading(false);
+    } catch (err) {
+      setError(err.message);
+      setLoading(false);
+    }
   };
 
-  return (
-    <div className="w-full max-w-md mx-auto bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden">
-      {/* En-tête */}
-      <div className="bg-blue-600 text-white p-5 flex justify-between items-center">
-        <div className="flex items-center space-x-3">
-          <Bell className="w-6 h-6" />
-          <h2 className="text-xl font-semibold">Notifications</h2>
-        </div>
-        <span className="bg-blue-500 text-white rounded-full px-3 py-1 text-sm font-medium">
-          {notifications.length}
-        </span>
-      </div>
+  const markAsRead = async (id) => {
+    try {
+      const token = sessionStorage.getItem("token");
+      const response = await fetch(`${API_BASE_URL}/notifications/${id}/read`, {
+        method: 'PUT',
+        headers: { 
+          Authorization: token,
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Erreur lors du marquage de la notification');
+      }
+      
+      setNotifications(notifications.map(notif => 
+        notif._id === id ? { ...notif, isRead: true } : notif
+      ));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
 
-      {/* Liste des notifications */}
-      <div className="divide-y divide-gray-100">
-        {notifications.map((notification) => {
-          const NotifType = notification.type;
-          const IconComponent = NotifType.icon;
+  const getIcon = (type) => {
+    switch (type) {
+      case 'site':
+        return <MapPin className="h-5 w-5 text-white" />;
+      case 'checklist':
+        return <FileCheck className="h-5 w-5 text-white" />;
+      case 'anomaly':
+        return <AlertTriangle className="h-5 w-5 text-white" />;
+      case 'comment':
+        return <MessageSquare className="h-5 w-5 text-white" />;
+      case 'chat':
+        return <MessageSquare className="h-5 w-5 text-white" />;
+      case 'invitation':
+        return <Users className="h-5 w-5 text-white" />;
+      default:
+        return <Bell className="h-5 w-5 text-white" />;
+    }
+  };
 
-          return (
-            <div 
-              key={notification.id}
-              className={`
-                p-4 flex items-start space-x-4 
-                ${NotifType.colors.bg} 
-                ${NotifType.colors.border}
-                border-l-4 
-                hover:bg-opacity-75 
-                transition-all duration-300
-              `}
-            >
-              {/* Icône */}
-              <div className={`
-                p-2 rounded-full 
-                ${NotifType.colors.iconBg} 
-                ${NotifType.colors.text}
-              `}>
-                <IconComponent className="w-5 h-5" />
-              </div>
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
 
-              {/* Contenu */}
-              <div className="flex-grow">
-                <div className={`font-semibold ${NotifType.colors.text}`}>
-                  {notification.title}
-                </div>
-                <p className="text-sm text-gray-600 mt-1">
-                  {notification.message}
-                </p>
-                <div className="text-xs text-gray-500 mt-2">
-                  {notification.timestamp}
-                </div>
-              </div>
-
-              {/* Bouton de fermeture */}
-              <button 
-                onClick={() => removeNotification(notification.id)}
-                className="
-                  text-gray-400 hover:text-gray-600 
-                  focus:outline-none transition-colors
-                "
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-          );
-        })}
-
-        {/* Message si pas de notifications */}
-        {notifications.length === 0 && (
-          <div className="p-6 text-center text-gray-500 bg-gray-50">
-            <Bell className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-            <p>Aucune notification pour le moment</p>
+  if (loading) {
+    return (
+      <div className="bg-white rounded-lg shadow-md p-4 max-w-md w-full">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-bold text-gray-800">Notifications</h2>
+          <div className="h-5 w-5 rounded-full bg-blue-800 flex items-center justify-center">
+            <Bell className="h-3 w-3 text-white" />
           </div>
+        </div>
+        <div className="animate-pulse space-y-3">
+          {[1, 2, 3].map((item) => (
+            <div key={item} className="flex items-start space-x-3">
+              <div className="h-8 w-8 rounded-full bg-blue-100"></div>
+              <div className="flex-1 space-y-2">
+                <div className="h-4 bg-blue-100 rounded w-3/4"></div>
+                <div className="h-3 bg-blue-100 rounded w-full"></div>
+                <div className="h-3 bg-blue-100 rounded w-1/2"></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-white rounded-lg shadow-md p-4 max-w-md w-full">
+        <div className="text-red-500">
+          <p>Erreur: {error}</p>
+          <button 
+            onClick={fetchNotifications}
+            className="mt-2 px-3 py-1 bg-blue-800 text-white rounded-md hover:bg-blue-900 transition"
+          >
+            Réessayer
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const unreadCount = notifications.filter(n => !n.isRead).length;
+
+  return (
+    <div className="bg-white rounded-lg shadow-md overflow-hidden max-w-md w-full">
+      <div className="bg-blue-800 text-white p-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold">Notifications</h2>
+          {unreadCount > 0 && (
+            <div className="bg-white text-blue-800 text-xs font-semibold px-2 py-1 rounded-full">
+              {unreadCount} nouvelle{unreadCount > 1 ? 's' : ''}
+            </div>
+          )}
+        </div>
+      </div>
+      
+      <div className="divide-y divide-gray-100 max-h-96 overflow-y-auto">
+        {notifications.length === 0 ? (
+          <div className="p-4 text-center text-gray-500">
+            Aucune notification
+          </div>
+        ) : (
+          notifications.map((notif) => (
+            <div 
+              key={notif._id} 
+              className={`p-4 hover:bg-gray-50 transition ${!notif.isRead ? 'bg-blue-50' : ''}`}
+              onClick={() => !notif.isRead && markAsRead(notif._id)}
+            >
+              <div className="flex items-start space-x-3">
+                <div className="h-8 w-8 rounded-full bg-blue-800 flex items-center justify-center flex-shrink-0">
+                  {getIcon(notif.type)}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-start justify-between">
+                    <h3 className="font-medium text-gray-900">{notif.title}</h3>
+                    {!notif.isRead && (
+                      <span className="h-2 w-2 bg-blue-800 rounded-full"></span>
+                    )}
+                  </div>
+                  <p className="text-sm text-gray-600 mt-1">{notif.message}</p>
+                  <p className="text-xs text-gray-500 mt-2">{formatDate(notif.createdAt)}</p>
+                </div>
+              </div>
+            </div>
+          ))
         )}
+      </div>
+      
+      <div className="bg-gray-50 p-3 text-center">
+        <button 
+          className="text-sm text-blue-800 font-medium hover:text-blue-900 transition"
+          onClick={() => notifications.filter(n => !n.isRead).forEach(n => markAsRead(n._id))}
+          disabled={unreadCount === 0}
+        >
+          Marquer tout comme lu
+        </button>
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import Sidebarsite from "../components/sidebar1";
 import Tadmin from "../components/tadmin";
 import Calendar from "../components/calendar";
 import Static from "../components/static";
-/*import Notification from "../components/notification";*/
+import Notification from "../components/notification";
 
 
 const AdminDashboard = () => {
@@ -17,7 +17,7 @@ const AdminDashboard = () => {
     <Tadmin/> 
     <Calendar/>
     <Static/>
-    {/*<Notification/>*/}
+    <Notification/>
 
        
       </div>

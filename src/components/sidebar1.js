@@ -33,6 +33,7 @@ export default function Sidebar() {
           <h2 className="sidebar-title">Travail</h2>
           <SidebarLink to="/checklist" icon={<List size={20} />} text="Listes de contrôle" location={location} />
           <SidebarLink to="/anomalie" icon={<List size={20} />} text="Listes d'anomalies" location={location} />
+          <SidebarLink to="/rapport" icon={<List size={20} />} text="rapport" location={location} />
 
           <h2 className="sidebar-title">Discussion</h2>
           < SidebarLink to="/chat" icon={<MessageCircle size={20} />}  text="Chat" location={location} />

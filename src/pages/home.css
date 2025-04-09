@@ -738,3 +738,221 @@ p {
   }
 }
 
+
+
+
+
+/* Ajout de règles générales responsives */
+@media (max-width: 992px) {
+  .home-content {
+    padding: 5rem 1rem;
+  }
+  
+  .home-image {
+    width: 20rem;
+    height: 18rem;
+  }
+  
+  .home-button, .home-button2 {
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 20px;
+  }
+  
+  .buttonfonc {
+    margin-left: 0;
+  }
+  
+  .registerfonc, .buttonnn {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  .desc2 {
+    font-size: 28px;
+    margin-left: 0;
+    text-align: center;
+  }
+  
+  .desc4 {
+    margin-right: 0;
+    text-align: center;
+    font-size: 18px;
+  }
+  
+  .secteurs {
+    gap: 20px;
+  }
+  
+  .secteur img {
+    width: 150px;
+    height: 150px;
+  }
+}
+
+@media (max-width: 768px) {
+  .home-title {
+    font-size: 2.5rem;
+  }
+  
+  .home-subtitle {
+    font-size: 1.2rem;
+  }
+  
+  .home-description {
+    flex-direction: column;
+    gap: 30px;
+  }
+  
+  .home-text {
+    margin-bottom: 20px;
+  }
+  
+  .home-image {
+    width: 18rem;
+    height: 16rem;
+    margin-right: 0;
+  }
+  
+  .home-button, .home-button2 {
+    display: block;
+    width: 80%;
+    margin: 15px auto;
+    text-align: center;
+    justify-content: center;
+  }
+  
+  .features-containerhome {
+    gap: 20px;
+  }
+  
+  .feature-cardhome {
+    width: 100%;
+    max-width: 250px;
+  }
+  
+  .categories {
+    flex-direction: column;
+  }
+  
+  .left-section {
+    margin-right: 0;
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2rem;
+  }
+  
+  .cards-container {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .card {
+    width: 90%;
+    max-width: 300px;
+  }
+  
+  .samer {
+    flex-direction: column;
+  }
+  
+  .telephone {
+    width: 100%;
+    height: auto;
+    max-width: 400px;
+  }
+  
+  .titreserveur {
+    margin-top: 150px;
+    font-size: 1.8rem;
+    text-align: center;
+  }
+}
+
+@media (max-width: 576px) {
+  .home-title {
+    font-size: 2rem;
+  }
+  
+  .home-subtitle {
+    font-size: 1rem;
+  }
+  
+  .section-background {
+    padding: 30px 15px;
+  }
+  
+  .desc2 {
+    font-size: 24px;
+  }
+  
+  .features-containerhome {
+    margin-bottom: 15px;
+  }
+  
+  .feature-cardhome {
+    padding: 15px;
+  }
+  
+  .blanc {
+    padding: 30px 15px;
+  }
+  
+  .titre {
+    font-size: 26px;
+    margin-bottom: 150px;
+    text-align: center;
+    margin-right: 0;
+  }
+  
+  .iconb {
+    width: 90px;
+    height: 90px;
+  }
+  
+  .card h3 {
+    font-size: 18px;
+  }
+  
+  .contact-container h2 {
+    font-size: 30px;
+  }
+  
+  .para1 {
+    margin-left: 0;
+    text-align: center;
+  }
+  
+  .container {
+    padding: 150px 20px;
+  }
+}
+
+/* Ajustement pour le conteneur responsive */
+.container {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* S'assurer que les images sont responsives */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Correction de l'élément video-container */
+.video-container {
+  width: 100%;
+  max-width: 80%;
+}
+
+/* Correction pour le layout responsive */
+.home-container {
+  overflow-x: hidden; /* Évite le défilement horizontal */
+}
+
+/* Ajustement pour la section blanc */
+.blanc {
+  width: 100%;
+  box-sizing: border-box;
+}
