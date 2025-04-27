@@ -25,6 +25,7 @@ import Chattech from "./pages/chattech";
 import Anomalietech from "./components/anomalietechnicien";
 import Checklisttech from "./components/checklisttechnicien";
 import Rapport from "./pages/rapport";
+import Chatbota from "./pages/chatbot";
 
 
 const PrivateRoute = ({ children }) => {
@@ -61,6 +62,7 @@ function App() {
               <Route path="/anomalietech" element={<Anomalietech/>} />
               <Route path="/checklisttech" element={<Checklisttech/>} />
               <Route path="/rapport" element={<Rapport/>} />
+              <Route path="/chatbotadmin" element={<Chatbota/>} />
               
 
 
