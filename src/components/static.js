@@ -6,14 +6,14 @@ const styles = {
     minHeight: '30vh',
     backgroundColor: '#f9fafb',
     padding: '5px',
-    marginTop: '-300px', 
-    marginRight: '350px', 
+    marginTop: '-540px', 
+    marginRight: '450px', 
     
   },
   grid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(2, 1fr)',
-    gap: '50px',
+    gap: '40px',
        
   },
   card: {

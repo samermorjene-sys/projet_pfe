@@ -26,7 +26,9 @@ import Anomalietech from "./components/anomalietechnicien";
 import Checklisttech from "./components/checklisttechnicien";
 import Rapport from "./pages/rapport";
 import Chatbota from "./pages/chatbot";
-
+import Connected from "./components/connected";
+import Chartadmin from "./components/chartadmin";
+import Chatbottech from "./pages/chatbottechnicien";
 
 const PrivateRoute = ({ children }) => {
   const token = localStorage.getItem("token");
@@ -63,7 +65,9 @@ function App() {
               <Route path="/checklisttech" element={<Checklisttech/>} />
               <Route path="/rapport" element={<Rapport/>} />
               <Route path="/chatbotadmin" element={<Chatbota/>} />
-              
+              <Route path="/connected" element={<Connected/>} />
+              <Route path="/chartadmin" element={<Chartadmin/>} />
+              <Route path="/Chatbottech" element={<Chatbottech/>} />
 
 
                             

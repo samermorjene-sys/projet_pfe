@@ -1,8 +1,8 @@
-"use client"
-
 import { useState, useEffect, useRef } from "react"
-import { Mic, Send, StopCircle, TrashIcon, History, User, Bot, AlertCircle, Info } from "lucide-react"
-import axios from "axios" // Importer Axios
+import { Mic, Send, StopCircle, History, User, Bot, AlertCircle, ArrowLeft, ChevronRight, Trash2 } from "lucide-react"
+import axios from "axios"
+import Navbaracc from "../components/Navbaracc";
+import Sidebarsite from "../components/sidebar1"; 
 
 export default function ChatInterface() {
   const [messages, setMessages] = useState([])
@@ -12,10 +12,12 @@ export default function ChatInterface() {
   const [showHistory, setShowHistory] = useState(false)
   const [history, setHistory] = useState([])
   const [audioError, setAudioError] = useState(null)
+  const [isHistoryLoading, setIsHistoryLoading] = useState(false)
 
   const mediaRecorderRef = useRef(null)
   const audioChunksRef = useRef([])
   const messagesEndRef = useRef(null)
+  const inputRef = useRef(null)
 
   // API Base URL
   const API_BASE_URL = "http://localhost:3000/api/chatbot"
@@ -36,15 +38,35 @@ export default function ChatInterface() {
   const fetchHistory = async () => {
     try {
       const token = sessionStorage.getItem("token")
-      if (!token) return
+      if (!token) {
+        console.log("Pas de token trouvé, impossible de récupérer l'historique")
+        return
+      }
+
+      setIsHistoryLoading(true)
+      console.log("Récupération de l'historique des conversations...")
 
       const response = await axios.get(`${API_BASE_URL}/history`, {
-        headers: { Authorization: token },
+        headers: { Authorization: `${token}` },
       })
 
-      setHistory(response.data)
+      console.log("Historique récupéré:", response.data)
+      
+      // Vérifier que response.data est un tableau et le traiter en conséquence
+      if (Array.isArray(response.data)) {
+        setHistory(response.data)
+      } else if (typeof response.data === 'object') {
+        // Si c'est un objet avec une propriété comme 'conversations' ou 'history'
+        const historyArray = response.data.conversations || response.data.history || []
+        setHistory(Array.isArray(historyArray) ? historyArray : [])
+      } else {
+        console.error("Format de réponse d'historique inattendu:", response.data)
+        setHistory([])
+      }
     } catch (error) {
       console.error("Erreur lors de la récupération de l'historique:", error)
+    } finally {
+      setIsHistoryLoading(false)
     }
   }
 
@@ -64,19 +86,23 @@ export default function ChatInterface() {
 
     try {
       const token = sessionStorage.getItem("token")
-      const headers = token ? { Authorization: token } : {}
+      const headers = token ? { Authorization: `${token}` } : {}
 
       const response = await axios.post(`${API_BASE_URL}/message`, { message: messageText }, { headers })
 
       // Ajouter la réponse du bot
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          text: response.data.response || response.data.message || "Je n'ai pas pu traiter votre demande.",
-          sender: "bot",
-        },
-      ])
+      const botMessage = {
+        id: Date.now() + 1,
+        text: response.data.response || response.data.message || response.data.bot || "Je n'ai pas pu traiter votre demande.",
+        sender: "bot",
+      }
+
+      setMessages((prev) => [...prev, botMessage])
+      
+      // Rafraîchir l'historique après l'envoi d'un message
+      if (token) {
+        setTimeout(fetchHistory, 500) // Attendre un peu pour que le backend enregistre la conversation
+      }
     } catch (error) {
       console.error("Erreur d'envoi:", error)
       const errorMessage =
@@ -92,16 +118,20 @@ export default function ChatInterface() {
       ])
     } finally {
       setIsLoading(false)
+      // Mettre le focus sur le champ d'entrée après l'envoi
+      if (inputRef.current) {
+        inputRef.current.focus()
+      }
     }
   }
 
   const getSupportedMimeType = () => {
     const commonTypes = [
-      "audio/webm", // Chrome, Firefox
-      "audio/mp4", // Safari
-      "audio/mpeg", // MP3
-      "audio/wav", // WAV
-      "audio/ogg", // OGG
+      "audio/webm",
+      "audio/mp4",
+      "audio/mpeg",
+      "audio/wav",
+      "audio/ogg",
     ]
 
     for (const type of commonTypes) {
@@ -252,7 +282,7 @@ export default function ChatInterface() {
       ])
 
       const url = token ? `${API_BASE_URL}/voice` : `${API_BASE_URL}/voice-anonymous`
-      const headers = token ? { Authorization: token } : {}
+      const headers = token ? { Authorization: `${token}` } : {}
 
       console.log(`Envoi de l'audio à: ${url}`)
       console.log(`Type MIME du blob audio: ${audioBlob.type}`)
@@ -262,7 +292,6 @@ export default function ChatInterface() {
       const response = await axios.post(url, formData, {
         headers: {
           ...headers,
-          // Pas besoin de définir Content-Type, Axios le gère automatiquement pour FormData
         },
       })
 
@@ -288,6 +317,11 @@ export default function ChatInterface() {
           sender: "bot",
         },
       ])
+
+      // Rafraîchir l'historique après l'envoi d'un message vocal
+      if (token) {
+        setTimeout(fetchHistory, 500)
+      }
     } catch (error) {
       console.error("Erreur d'envoi audio:", error)
 
@@ -329,174 +363,339 @@ export default function ChatInterface() {
   }
 
   const loadChatFromHistory = (historyItem) => {
-    if (historyItem && historyItem.messages && Array.isArray(historyItem.messages)) {
-      setMessages(
-        historyItem.messages.map((msg, index) => ({
+    console.log("Loading chat from history item:", historyItem);
+    
+    // Vérifier le format des données d'historique et adapter en fonction
+    if (historyItem) {
+      let messagesArray = [];
+      
+      // Gérer plusieurs formats possibles de messages
+      if (Array.isArray(historyItem.messages)) {
+        messagesArray = historyItem.messages.map((msg, index) => ({
           id: Date.now() + index,
-          text: msg.content || "",
-          sender: msg.sender || "user",
-        })),
-      )
-      setShowHistory(false)
+          text: msg.content || msg.text || msg.message || "",
+          sender: msg.role || msg.sender || "user",
+        }));
+      } else if (historyItem.bot && historyItem.user) {
+        // Format alternatif avec bot/user
+        messagesArray = [
+          {
+            id: Date.now(),
+            text: historyItem.user,
+            sender: "user"
+          },
+          {
+            id: Date.now() + 1,
+            text: historyItem.bot,
+            sender: "bot"
+          }
+        ];
+      }
+      
+      if (messagesArray.length > 0) {
+        setMessages(messagesArray);
+        setShowHistory(false);
+      } else {
+        console.error("Format d'historique non reconnu:", historyItem);
+      }
+    } else {
+      console.error("Élément d'historique invalide:", historyItem);
     }
   }
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      sendMessage(input)
+    }
+  }
+
+  const toggleHistory = () => {
+    if (!showHistory) {
+      fetchHistory() // Rafraîchir l'historique quand on l'ouvre
+    }
+    setShowHistory(!showHistory)
+  }
+
+  // Formater la date pour un affichage plus lisible
+  const formatDate = (dateString) => {
+    if (!dateString) return "Date inconnue";
+    
+    try {
+      const date = new Date(dateString)
+      const now = new Date()
+      
+      // Si la date est aujourd'hui, n'afficher que l'heure
+      if (date.toDateString() === now.toDateString()) {
+        return `Aujourd'hui, ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`
+      }
+      
+      // Si la date est hier
+      const yesterday = new Date(now)
+      yesterday.setDate(now.getDate() - 1)
+      if (date.toDateString() === yesterday.toDateString()) {
+        return `Hier, ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`
+      }
+      
+      // Sinon afficher la date complète
+      return `${date.toLocaleDateString()}, ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`
+    } catch (error) {
+      console.error("Erreur de formatage de date:", error);
+      return "Date invalide";
+    }
+  }
+  
+  // Extraire le premier message ou une description de la conversation
+  const getConversationPreview = (item) => {
+    if (!item) return "Conversation";
+    
+    // Parcourir différentes structures de données possibles
+    if (item.messages && Array.isArray(item.messages) && item.messages.length > 0) {
+      return item.messages[0]?.content || item.messages[0]?.text || "Conversation";
+    } else if (item.user) {
+      return item.user || "Conversation";
+    } else if (item.bot) {
+      return "Réponse: " + (item.bot.substring(0, 20) + "...") || "Conversation";
+    } else if (item.timestamp || item.createdAt) {
+      return `Conversation du ${formatDate(item.timestamp || item.createdAt)}`;
+    }
+    
+    return "Conversation";
+  }
+
   return (
-    <div className="flex h-screen bg-blue-50">
-      {/* Le reste du JSX reste inchangé */}
+    <div
+      className="flex h-screen bg-gray-50 text-gray-800 font-sans"
+      style={{ marginTop: '90px', marginLeft: '250px' }}
+    >
+      <Navbaracc />
+      <Sidebarsite />
       <div
-        className={`${showHistory ? "w-64" : "w-0"} transition-all duration-300 bg-blue-800 text-white overflow-hidden`}
+        className={`${
+          showHistory ? "w-80" : "w-0"
+        } transition-all duration-300 bg-blue-700 text-white overflow-hidden flex flex-col shadow-lg`}
       >
-        <div className="p-4">
-          <h2 className="text-xl font-bold mb-4 flex items-center">
+        <div className="p-4 flex items-center justify-between bg-blue-800">
+          <h2 className="text-xl font-semibold flex items-center">
             <History className="mr-2" size={20} />
             Historique
           </h2>
-          <div className="space-y-2">
-            {history.length > 0 ? (
-              history.map((item) => (
+          <button
+            onClick={() => setShowHistory(false)}
+            className="p-1 rounded-full hover:bg-blue-600 transition-colors"
+          >
+            <ArrowLeft size={18} />
+          </button>
+        </div>
+        
+        <div className="p-4 flex-1 overflow-auto">
+          {isHistoryLoading ? (
+            <div className="flex justify-center items-center py-8">
+              <div className="flex space-x-1">
+                <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce"></div>
+                <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce delay-75"></div>
+                <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce delay-150"></div>
+              </div>
+            </div>
+          ) : history.length > 0 ? (
+            <div className="space-y-2">
+              {history.map((item, index) => (
                 <div
-                  key={item._id}
-                  className="p-2 bg-blue-700 rounded-lg cursor-pointer hover:bg-blue-600"
+                  key={item._id || item.id || index}
+                  className="p-3 bg-blue-600 rounded-lg cursor-pointer hover:bg-blue-500 transition-colors flex items-center group"
                   onClick={() => loadChatFromHistory(item)}
                 >
-                  <p className="text-sm truncate">
-                    {item.messages && item.messages.length > 0
-                      ? item.messages[0]?.content || "Conversation"
-                      : "Conversation"}
-                  </p>
-                  <p className="text-xs text-blue-300">{new Date(item.timestamp).toLocaleDateString()}</p>
+                  <div className="flex-1">
+                    <p className="font-medium truncate">
+                      {getConversationPreview(item)}
+                    </p>
+                    <p className="text-xs text-blue-200 mt-1">
+                      {formatDate(item.timestamp || item.createdAt)}
+                    </p>
+                  </div>
+                  <ChevronRight size={16} className="opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
-              ))
-            ) : (
-              <p className="text-sm text-blue-300">Aucun historique disponible</p>
-            )}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <div className="bg-blue-600 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                <History size={20} />
+              </div>
+              <p className="text-blue-100">Aucun historique disponible</p>
+              <p className="text-xs text-blue-300 mt-2">
+                Vos conversations apparaîtront ici
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
+      {/* Main Chat Container */}
       <div className="flex-1 flex flex-col">
-        <header className="bg-blue-800 text-white p-4 flex justify-between items-center shadow-md">
-          <h1 className="text-xl font-bold flex items-center">
-            <Bot className="mr-2" size={24} />
-            Assistant IA
-          </h1>
-          <div className="flex space-x-2">
-            <button
-              onClick={() => setShowHistory(!showHistory)}
-              className="p-2 rounded-full hover:bg-blue-700"
-              title="Historique des conversations"
-            >
-              <History size={20} />
-            </button>
-            <button onClick={clearChat} className="p-2 rounded-full hover:bg-blue-700" title="Effacer la conversation">
-              <TrashIcon size={20} />
-            </button>
+        {/* Header */}
+        <header className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm">
+          <div className="flex items-center">
+            {!showHistory && (
+              <button
+                onClick={toggleHistory}
+                className="mr-4 p-2 rounded-full text-blue-700 hover:bg-blue-50 transition-colors"
+                title="Afficher l'historique"
+              >
+                <History size={20} />
+              </button>
+            )}
+            <h1 className="text-xl font-semibold flex items-center text-blue-800">
+              <Bot className="mr-2 text-blue-600" size={24} />
+              <span> ServerX </span>
+            </h1>
           </div>
+          
+          {/* Added Clear Chat button to use the clearChat function */}
+          {messages.length > 0 && (
+            <button
+              onClick={clearChat}
+              className="p-2 rounded-full text-gray-500 hover:bg-gray-100 transition-colors flex items-center"
+              title="Effacer la conversation"
+            >
+              <Trash2 size={18} className="mr-1" />
+              <span className="text-sm">Effacer</span>
+            </button>
+          )}
         </header>
 
+        {/* Notification Bar */}
         {audioError && (
-          <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 flex items-start">
-            <AlertCircle className="flex-shrink-0 mr-2" size={20} />
-            <div>
-              <p className="font-bold">Erreur format audio</p>
-              <p>{audioError}</p>
+          <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-3 flex items-start">
+            <AlertCircle className="flex-shrink-0 mr-2 mt-0.5" size={18} />
+            <div className="flex-1">
+              <p className="font-medium">Erreur format audio</p>
+              <p className="text-sm mt-1">{audioError}</p>
             </div>
-            <button onClick={() => setAudioError(null)} className="ml-auto text-red-500 hover:text-red-700">
+            <button 
+              onClick={() => setAudioError(null)} 
+              className="p-1 rounded-full hover:bg-red-100 text-red-500"
+            >
               ✕
             </button>
           </div>
         )}
 
-        <div className="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 flex items-center">
-          <Info className="flex-shrink-0 mr-2" size={20} />
-          <p>Formats audio supportés: WAV, MP3, OGG</p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-4 bg-blue-50">
+        {/* Messages Container */}
+        <div className="flex-1 overflow-y-auto p-6 bg-white">
           {messages.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-blue-800 opacity-60">
-              <div className="text-center">
-                <Bot size={64} className="mx-auto mb-4" />
-                <p className="text-lg">Comment puis-je vous aider aujourd'hui ?</p>
+            <div className="h-full flex items-center justify-center">
+              <div className="text-center max-w-md mx-auto">
+                <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Bot size={32} className="text-blue-600" />
+                </div>
+                <h2 className="text-2xl font-medium text-gray-700 mb-2">
+                  Comment puis-je vous aider aujourd'hui ?
+                </h2>
+                <p className="text-gray-500">
+                Veuillez me poser une question concernant l'anomalie détectée dans la salle serveur.
+                </p>
               </div>
             </div>
           ) : (
-            messages.map((message) => (
-              <div
-                key={message.id}
-                className={`mb-4 flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}
-              >
+            <div className="space-y-6 max-w-3xl mx-auto">
+              {messages.map((message) => (
                 <div
-                  className={`
-                  max-w-3/4 p-3 rounded-lg
-                  ${
-                    message.sender === "user"
-                      ? "bg-blue-600 text-white rounded-br-none"
-                      : "bg-white text-blue-900 shadow-md rounded-bl-none"
-                  }
-                  ${message.isError ? "bg-red-500 text-white" : ""}
-                `}
+                  key={message.id}
+                  className={`flex ${message.sender === "user" ? "justify-end" : "justify-start"}`}
                 >
-                  {message.sender === "user" && (
-                    <div className="flex items-center mb-1 text-blue-200 text-sm">
-                      <User size={14} className="mr-1" />
-                      Vous {message.isAudio && "(audio)"}
+                  <div
+                    className={`
+                      relative rounded-2xl px-4 py-3 shadow-sm max-w-xl
+                      ${
+                        message.sender === "user"
+                          ? "bg-blue-600 text-white"
+                          : "bg-gray-100 text-gray-800"
+                      }
+                      ${message.isError ? "bg-red-100 text-red-800 border border-red-200" : ""}
+                    `}
+                  >
+                    <div className={`flex items-center mb-2 text-xs font-medium
+                      ${message.sender === "user" ? "text-blue-200" : "text-blue-600"}`
+                    }>
+                      {message.sender === "user" ? (
+                        <>
+                          <User size={14} className="mr-1" />
+                          <span>Vous {message.isAudio && "(audio)"}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Bot size={14} className="mr-1" />
+                          <span>Assistant</span>
+                        </>
+                      )}
                     </div>
-                  )}
-                  {message.sender === "bot" && (
-                    <div className="flex items-center mb-1 text-blue-400 text-sm">
-                      <Bot size={14} className="mr-1" />
-                      Assistant
-                    </div>
-                  )}
-                  <p className="whitespace-pre-wrap">{message.text}</p>
+                    <div className="whitespace-pre-wrap text-sm">{message.text}</div>
+                  </div>
                 </div>
-              </div>
-            ))
-          )}
-          <div ref={messagesEndRef} />
+              ))}
+              <div ref={messagesEndRef} />
 
-          {isLoading && (
-            <div className="flex justify-center items-center my-4">
-              <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+              {isLoading && (
+                <div className="flex justify-center items-center my-8">
+                  <div className="flex space-x-1">
+                    <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
+                    <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce delay-75"></div>
+                    <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce delay-150"></div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
 
-        <div className="bg-white p-4 border-t border-blue-200 shadow-inner">
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={isRecording ? stopRecording : startRecording}
-              className={`p-3 rounded-full ${
-                isRecording ? "bg-red-500 hover:bg-red-600" : "bg-blue-600 hover:bg-blue-700"
-              } text-white transition-colors relative`}
-              disabled={isLoading}
-              title={isRecording ? "Arrêter l'enregistrement" : "Enregistrer un message vocal"}
-            >
-              {isRecording ? <StopCircle size={20} /> : <Mic size={20} />}
-              {isRecording && (
-                <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full animate-ping"></span>
+        {/* Input Area */}
+        <div className="bg-white border-t border-gray-200 p-4">
+          <div className="max-w-3xl mx-auto">
+            <div className="flex items-center gap-2 bg-gray-100 rounded-full pl-3 pr-2 py-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:bg-white focus-within:shadow-sm">
+              <button
+                onClick={isRecording ? stopRecording : startRecording}
+                className={`p-2 rounded-full ${
+                  isRecording ? "bg-red-500 hover:bg-red-600" : "bg-blue-600 hover:bg-blue-700"
+                } text-white transition-colors relative`}
+                disabled={isLoading}
+                title={isRecording ? "Arrêter l'enregistrement" : "Enregistrer un message vocal"}
+              >
+                {isRecording ? <StopCircle size={18} /> : <Mic size={18} />}
+                {isRecording && (
+                  <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
+                )}
+              </button>
+
+              <textarea
+                ref={inputRef}
+                rows="1"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Écrivez votre message..."
+                className="flex-1 bg-transparent border-none focus:outline-none text-gray-800 resize-none py-2 max-h-32 overflow-y-auto"
+                disabled={isRecording || isLoading}
+                style={{ maxHeight: "150px" }}
+              />
+
+              <button
+                onClick={() => sendMessage(input)}
+                className={`p-2 rounded-full transition-colors ${
+                  input.trim() ? "bg-blue-600 hover:bg-blue-700 text-white" : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                }`}
+                disabled={!input.trim() || isLoading || isRecording}
+              >
+                <Send size={18} />
+              </button>
+            </div>
+            <div className="text-xs text-gray-500 mt-2 text-center">
+              {isRecording ? (
+                <span className="text-red-500 font-medium animate-pulse">● Enregistrement en cours...</span>
+              ) : (
+                <span>Appuyez sur Entrée pour envoyer, Maj+Entrée pour sauter une ligne</span>
               )}
-            </button>
-
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyPress={(e) => e.key === "Enter" && sendMessage(input)}
-              placeholder="Écrivez votre message..."
-              className="flex-1 p-3 border border-blue-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
-              disabled={isRecording || isLoading}
-            />
-
-            <button
-              onClick={() => sendMessage(input)}
-              className="p-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-colors"
-              disabled={!input.trim() || isLoading || isRecording}
-            >
-              <Send size={20} />
-            </button>
+            </div>
           </div>
         </div>
       </div>

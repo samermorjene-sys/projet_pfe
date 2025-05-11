@@ -418,7 +418,7 @@ const AnomaliesPagee = () => {
                     <div className="anomaly-header">
                       <div className="anomaly-title-container">
                         <h3 className="anomaly-title">{anomaly.title}</h3>
-                        <p className="anomaly-description">{anomaly.description}</p>
+                        
                       </div>
                       <div className="anomaly-badges">
                         <span className={`badge ${priorityStyles[anomaly.priority]}`}>
@@ -547,13 +547,13 @@ const AnomaliesPagee = () => {
                           </div>
                           <p className="comment-text">{comment.comment}</p>
                           {comment.image && (
-                            <div className="comment-image-container">
-                              <img
-                                src={comment.image}
-                                alt="Pièce jointe"
-                                className="comment-image"
-                              />
-                            </div>
+  <div className="comment-image-container">
+    <img
+      src={comment.image.startsWith('http') ? comment.image : `http://localhost:3000/${comment.image}`}
+      alt="Pièce jointe"
+      className="comment-image"
+    />
+  </div>
                           )}
                         </div>
                       ))

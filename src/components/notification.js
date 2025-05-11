@@ -86,9 +86,14 @@ const NotificationCard = () => {
     });
   };
 
+  const cardStyle = {
+    marginLeft: '780px',
+    marginTop: '-390px',
+    };
+
   if (loading) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-4 max-w-md w-full">
+      <div className="bg-white rounded-lg shadow-md p-4 max-w-md w-full" style={cardStyle}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-gray-800">Notifications</h2>
           <div className="h-5 w-5 rounded-full bg-blue-800 flex items-center justify-center">
@@ -113,7 +118,7 @@ const NotificationCard = () => {
 
   if (error) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-4 max-w-md w-full">
+      <div className="bg-white rounded-lg shadow-md p-4 max-w-md w-full" style={cardStyle}>
         <div className="text-red-500">
           <p>Erreur: {error}</p>
           <button 
@@ -130,7 +135,7 @@ const NotificationCard = () => {
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden max-w-md w-full">
+    <div className="bg-white rounded-lg shadow-md overflow-hidden max-w-md w-full" style={cardStyle}>
       <div className="bg-blue-800 text-white p-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">Notifications</h2>
@@ -142,7 +147,7 @@ const NotificationCard = () => {
         </div>
       </div>
       
-      <div className="divide-y divide-gray-100 max-h-96 overflow-y-auto">
+      <div className="divide-y divide-gray-100 max-h-96 overflow-y-auto" style={{ height: '270px' }}>
         {notifications.length === 0 ? (
           <div className="p-4 text-center text-gray-500">
             Aucune notification

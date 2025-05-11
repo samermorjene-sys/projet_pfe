@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Users, MessageCircle, List, Settings} from "lucide-react";
+import { Menu, X, MessageCircle, List, Settings ,LogOut} from "lucide-react";
 import "./sidebar1.css";
 
 
@@ -24,24 +24,22 @@ export default function Sidebar() {
       {/* Sidebar */}
       <div className={`sidebar-container ${isOpen ? "open" : ""}`}>
         <div className="sidebar-menu">
-          <h2 className="sidebar-title">Menu principal</h2>
-          <SidebarLink to="/techtab" icon={<Users size={20} />} text="menu" location={location} />
-          <SidebarLink to="/tablau de board" icon={<Users size={20} />} text="tablau de board" location={location} />
-          
+           
           <h2 className="sidebar-title">Travail</h2>
           <SidebarLink to="/checklisttech" icon={<Settings size={20} />} text="ma checkliste" location={location} />
           <SidebarLink to="/anomalietech" icon={<List size={20} />} text="les anomalies" location={location} />
 
           <h2 className="sidebar-title">Discussion</h2>
           <SidebarLink to="/chattech" icon={<MessageCircle size={20} />} text="Chat" location={location} />
-          <Link to="/chatbot" className="bbbb">
+
+          <Link to="/Chatbottech" className="bbbb">
         <svg height="24" width="24" fill="#FFFFFF" viewBox="0 0 24 24" data-name="Layer 1" id="Layer_1" className="sparkle">
           <path d="M10,21.236,6.755,14.745.264,11.5,6.755,8.255,10,1.764l3.245,6.491L19.736,11.5l-6.491,3.245ZM18,21l1.5,3L21,21l3-1.5L21,18l-1.5-3L18,18l-3,1.5ZM19.333,4.667,20.5,7l1.167-2.333L24,3.5,21.667,2.333,20.5,0,19.333,2.333,17,3.5Z"></path>
         </svg>
 
         <span className="text">ChatTech</span>
       </Link>
-           
+      < SidebarLink to="/chat" icon={<LogOut size={20} className="text-red-500" />} text="Déconnexion" location={location} />
 
         </div>
       </div>

@@ -44,11 +44,11 @@ const Home = () => {
       <Navbar />
         <div className="home-content">
         <h1 className="home-title" >
-          La plateforme qui gère <br /> votre travail intelligemment
+          SmartWork Platform <br /> SAMvision
         </h1>
         <div  className="home-description">
          <p className="home-text">
-          Optimisez votre gestion de travail avec un suivi clair de chaque étape, du projet à la mise en œuvre, tout en bénéficiant de l'assistance d’un chatbot pour résoudre les problèmes détectés.
+          Optimisez votre gestion de travail avec un suivi clair de chaque étape, du projet à la mise en œuvre, tout en bénéficiant de l'assistance d’un chatbot ServerX pour résoudre les problèmes détectés.
         </p>
         </div>
         <Link to="/login" className="home-button" id="products">
