@@ -154,7 +154,7 @@ export default function StatisticsDashboard() {
   // Préparer les données pour le graphique en barres des statuts par site
   const prepareStatusData = () => {
     return anomaliesByStatus.map(site => ({
-      name: site.siteName,
+      name: site.siteCode,
       enAttente: site.statusCounts.enAttente,
       enCours: site.statusCounts.enCours,
       terminee: site.statusCounts.terminee,
@@ -164,7 +164,7 @@ export default function StatisticsDashboard() {
   // Préparer les données pour le graphique en barres des priorités par site
   const preparePriorityData = () => {
     return anomaliesByPriority.map(site => ({
-      name: site.siteName,
+      name: site.siteCode,
       faible: site.priorityCounts.faible,
       moyenne: site.priorityCounts.moyenne,
       haute: site.priorityCounts.haute,
@@ -259,7 +259,7 @@ export default function StatisticsDashboard() {
                   >
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis 
-                      dataKey="siteName" 
+                      dataKey="siteCode" 
                       angle={-45} 
                       textAnchor="end" 
                       height={70}

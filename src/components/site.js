@@ -267,7 +267,7 @@ const SiteStats = ({ site }) => {
       </div>
       
       <div className="stats-placeholder">
-        <p>Des statistiques plus détaillées pourraient être ajoutées ici selon vos besoins spécifiques</p>
+        
       </div>
     </div>
   );

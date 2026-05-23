@@ -471,65 +471,65 @@ export default function ChatInterface() {
       <Navbaracc />
       <Sidebarsite />
       <div
-        className={`${
-          showHistory ? "w-80" : "w-0"
-        } transition-all duration-300 bg-blue-700 text-white overflow-hidden flex flex-col shadow-lg`}
-      >
-        <div className="p-4 flex items-center justify-between bg-blue-800">
-          <h2 className="text-xl font-semibold flex items-center">
-            <History className="mr-2" size={20} />
-            Historique
-          </h2>
-          <button
-            onClick={() => setShowHistory(false)}
-            className="p-1 rounded-full hover:bg-blue-600 transition-colors"
-          >
-            <ArrowLeft size={18} />
-          </button>
-        </div>
-        
-        <div className="p-4 flex-1 overflow-auto">
-          {isHistoryLoading ? (
-            <div className="flex justify-center items-center py-8">
-              <div className="flex space-x-1">
-                <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce"></div>
-                <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce delay-75"></div>
-                <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce delay-150"></div>
-              </div>
-            </div>
-          ) : history.length > 0 ? (
-            <div className="space-y-2">
-              {history.map((item, index) => (
-                <div
-                  key={item._id || item.id || index}
-                  className="p-3 bg-blue-600 rounded-lg cursor-pointer hover:bg-blue-500 transition-colors flex items-center group"
-                  onClick={() => loadChatFromHistory(item)}
-                >
-                  <div className="flex-1">
-                    <p className="font-medium truncate">
-                      {getConversationPreview(item)}
-                    </p>
-                    <p className="text-xs text-blue-200 mt-1">
-                      {formatDate(item.timestamp || item.createdAt)}
-                    </p>
-                  </div>
-                  <ChevronRight size={16} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <div className="bg-blue-600 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
-                <History size={20} />
-              </div>
-              <p className="text-blue-100">Aucun historique disponible</p>
-              <p className="text-xs text-blue-300 mt-2">
-                Vos conversations apparaîtront ici
-              </p>
-            </div>
-          )}
+  className={`${
+    showHistory ? "w-80" : "w-0"
+  } transition-all duration-300 bg-blue-700 text-white overflow-hidden flex flex-col shadow-lg`}
+>
+  <div className="p-4 flex items-center justify-between bg-blue-800">
+    <h2 className="text-xl font-semibold flex items-center">
+      <History className="mr-2" size={20} />
+      Historique
+    </h2>
+    <button
+      onClick={() => setShowHistory(false)}
+      className="p-1 rounded-full hover:bg-blue-600 transition-colors"
+    >
+      <ArrowLeft size={18} />
+    </button>
+  </div>
+  
+  <div className="p-4 flex-1 overflow-auto">
+    {isHistoryLoading ? (
+      <div className="flex justify-center items-center py-8">
+        <div className="flex space-x-1">
+          <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce"></div>
+          <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce delay-75"></div>
+          <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce delay-150"></div>
         </div>
       </div>
+    ) : history.length > 0 ? (
+      <div className="space-y-2">
+        {history.map((item, index) => (
+          <div
+            key={item._id || item.id || index}
+            className="p-3 bg-blue-600 rounded-lg cursor-pointer hover:bg-blue-500 transition-colors flex items-center group"
+            onClick={() => loadChatFromHistory(item)}
+          >
+            <div className="flex-1 overflow-hidden">
+              <p className="font-medium truncate w-full">
+                {getConversationPreview(item)}
+              </p>
+              <p className="text-xs text-blue-200 mt-1">
+                {formatDate(item.timestamp || item.createdAt)}
+              </p>
+            </div>
+            <ChevronRight size={16} className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity ml-2" />
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div className="text-center py-8">
+        <div className="bg-blue-600 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+          <History size={20} />
+        </div>
+        <p className="text-blue-100">Aucun historique disponible</p>
+        <p className="text-xs text-blue-300 mt-2">
+          Vos conversations apparaîtront ici
+        </p>
+      </div>
+    )}
+  </div>
+</div>
 
       {/* Main Chat Container */}
       <div className="flex-1 flex flex-col">

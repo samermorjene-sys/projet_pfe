@@ -16,7 +16,6 @@ import b1 from "./assets/b1.png";
 import b2 from "./assets/b2.png";
 import b3 from "./assets/b3.png";
 import b4 from "./assets/b4.png";
-import contact from "./assets/contact us.png";
 import { useEffect } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
@@ -137,7 +136,7 @@ const Home = () => {
         </div>
         
         
-          <button  onClick={() => scrollToSection("contact")} className="buttonnn" id="data-center">Contactez-nous</button>
+          <button  onClick={() => scrollToSection("contact")} className="buttonnn" id="data-center">Login</button>
         
         
         <div className="blanc" id="explore">
@@ -184,20 +183,7 @@ const Home = () => {
   </section>
  
   </div>
-  <div className="samer" id="contact">
-  <img data-aos="fade-down" data-aos-delay="300" data-aos-easing="ease-in-out" className="telephone" src={contact} alt="AI Solutions" />
-  <div data-aos="fade-down" data-aos-delay="300" data-aos-easing="ease-in-out" className="contact-container">
-      <h2>Contactez-nous</h2>
-      <p>Get in touch</p>
-      <form>
-      <input type="text" name="name" placeholder="Name" required />
-      <input type="email" name="email" placeholder="E-mail" required />
-      <input type="text" name="subject" placeholder="Subject" required />
-      <textarea name="description" placeholder="Description"></textarea>
-      <button type="submit">Send message ➤</button>
-      </form>
-  </div>
-  </div>
+ 
   </div>  
   </div>
      

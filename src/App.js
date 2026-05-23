@@ -29,6 +29,8 @@ import Chatbota from "./pages/chatbot";
 import Connected from "./components/connected";
 import Chartadmin from "./components/chartadmin";
 import Chatbottech from "./pages/chatbottechnicien";
+// Importez votre composant 404
+import NotFound from "./components/NotFound";
 
 const PrivateRoute = ({ children }) => {
   const token = localStorage.getItem("token");
@@ -69,16 +71,13 @@ function App() {
               <Route path="/chartadmin" element={<Chartadmin/>} />
               <Route path="/Chatbottech" element={<Chatbottech/>} />
 
+              {/* Routes protégées */}
+              <Route path="/dashboard/administrateur/:id" element={<PrivateRoute><AdminDashboard /></PrivateRoute>} />
+              <Route path="/dashboard/technicien/:id" element={<PrivateRoute><TechnicianDashboard /></PrivateRoute>} />
 
-                            
-                            {/* Route protégée pour le technicien */}
-            <Route path="/dashboard/administrateur/:id" element={<PrivateRoute><AdminDashboard /></PrivateRoute>} />
-
-        {/* Route protégée pour le technicien */}
-            <Route path="/dashboard/technicien/:id" element={<PrivateRoute><TechnicianDashboard /></PrivateRoute>} />
-
+              {/* Route 404 - IMPORTANT: Doit être la dernière route */}
+              <Route path="*" element={<NotFound />} />
           </Routes>
-
       </Router>
   );
 }

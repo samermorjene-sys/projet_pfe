@@ -6,7 +6,6 @@ import Navbar2 from "../components/Navbar2";
 
 const VerifyOTP = () => {
     const [otp, setOtp] = useState(["", "", "", "", "", ""]);
-    const [message, setMessage] = useState(""); 
     const navigate = useNavigate();
 
   
@@ -67,26 +66,12 @@ const VerifyOTP = () => {
         
             if (res.status === 200 && res.data.message === "OTP validé avec succès") {
                 
-                setMessage("OTP validé avec succès");
-                
-             
                 setTimeout(() => {
                     navigate(`/reset-password`);
                 }, 1000); 
-            } else {
-          
-                setMessage(res.data.message); 
             }
         } catch (error) {
-
             console.error("Erreur lors de la vérification de l'OTP :", error);
-
-
-            if (error.response && error.response.data && error.response.data.message) {
-                setMessage(error.response.data.message); 
-            } else {
-                setMessage("Une erreur s'est produite. Veuillez réessayer."); 
-            }
         }
     };
 
@@ -123,11 +108,6 @@ const VerifyOTP = () => {
                     </div>
                     <button type="submit" className="verifyotp-button">Vérifier</button>
                 </form>
-                {message && (
-                    <p className={`message ${message.includes("réessayer") ? 'success' : 'error'}`}>
-                        {message}
-                    </p>
-                )}
             </div>
         </div>
     );

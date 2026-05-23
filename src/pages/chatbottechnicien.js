@@ -12,6 +12,7 @@ export default function ChatInterface() {
   const [showHistory, setShowHistory] = useState(false)
   const [history, setHistory] = useState([])
   const [audioError, setAudioError] = useState(null)
+  const [isHistoryLoading, setIsHistoryLoading] = useState(false)
 
   const mediaRecorderRef = useRef(null)
   const audioChunksRef = useRef([])
@@ -37,15 +38,35 @@ export default function ChatInterface() {
   const fetchHistory = async () => {
     try {
       const token = sessionStorage.getItem("token")
-      if (!token) return
+      if (!token) {
+        console.log("Pas de token trouvé, impossible de récupérer l'historique")
+        return
+      }
+
+      setIsHistoryLoading(true)
+      console.log("Récupération de l'historique des conversations...")
 
       const response = await axios.get(`${API_BASE_URL}/history`, {
-        headers: { Authorization: token },
+        headers: { Authorization: `${token}` },
       })
 
-      setHistory(response.data)
+      console.log("Historique récupéré:", response.data)
+      
+      // Vérifier que response.data est un tableau et le traiter en conséquence
+      if (Array.isArray(response.data)) {
+        setHistory(response.data)
+      } else if (typeof response.data === 'object') {
+        // Si c'est un objet avec une propriété comme 'conversations' ou 'history'
+        const historyArray = response.data.conversations || response.data.history || []
+        setHistory(Array.isArray(historyArray) ? historyArray : [])
+      } else {
+        console.error("Format de réponse d'historique inattendu:", response.data)
+        setHistory([])
+      }
     } catch (error) {
       console.error("Erreur lors de la récupération de l'historique:", error)
+    } finally {
+      setIsHistoryLoading(false)
     }
   }
 
@@ -65,19 +86,23 @@ export default function ChatInterface() {
 
     try {
       const token = sessionStorage.getItem("token")
-      const headers = token ? { Authorization: token } : {}
+      const headers = token ? { Authorization: `${token}` } : {}
 
       const response = await axios.post(`${API_BASE_URL}/message`, { message: messageText }, { headers })
 
       // Ajouter la réponse du bot
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          text: response.data.response || response.data.message || "Je n'ai pas pu traiter votre demande.",
-          sender: "bot",
-        },
-      ])
+      const botMessage = {
+        id: Date.now() + 1,
+        text: response.data.response || response.data.message || response.data.bot || "Je n'ai pas pu traiter votre demande.",
+        sender: "bot",
+      }
+
+      setMessages((prev) => [...prev, botMessage])
+      
+      // Rafraîchir l'historique après l'envoi d'un message
+      if (token) {
+        setTimeout(fetchHistory, 500) // Attendre un peu pour que le backend enregistre la conversation
+      }
     } catch (error) {
       console.error("Erreur d'envoi:", error)
       const errorMessage =
@@ -257,7 +282,7 @@ export default function ChatInterface() {
       ])
 
       const url = token ? `${API_BASE_URL}/voice` : `${API_BASE_URL}/voice-anonymous`
-      const headers = token ? { Authorization: token } : {}
+      const headers = token ? { Authorization: `${token}` } : {}
 
       console.log(`Envoi de l'audio à: ${url}`)
       console.log(`Type MIME du blob audio: ${audioBlob.type}`)
@@ -292,6 +317,11 @@ export default function ChatInterface() {
           sender: "bot",
         },
       ])
+
+      // Rafraîchir l'historique après l'envoi d'un message vocal
+      if (token) {
+        setTimeout(fetchHistory, 500)
+      }
     } catch (error) {
       console.error("Erreur d'envoi audio:", error)
 
@@ -333,15 +363,43 @@ export default function ChatInterface() {
   }
 
   const loadChatFromHistory = (historyItem) => {
-    if (historyItem && historyItem.messages && Array.isArray(historyItem.messages)) {
-      setMessages(
-        historyItem.messages.map((msg, index) => ({
+    console.log("Loading chat from history item:", historyItem);
+    
+    // Vérifier le format des données d'historique et adapter en fonction
+    if (historyItem) {
+      let messagesArray = [];
+      
+      // Gérer plusieurs formats possibles de messages
+      if (Array.isArray(historyItem.messages)) {
+        messagesArray = historyItem.messages.map((msg, index) => ({
           id: Date.now() + index,
-          text: msg.content || "",
-          sender: msg.sender || "user",
-        })),
-      )
-      setShowHistory(false)
+          text: msg.content || msg.text || msg.message || "",
+          sender: msg.role || msg.sender || "user",
+        }));
+      } else if (historyItem.bot && historyItem.user) {
+        // Format alternatif avec bot/user
+        messagesArray = [
+          {
+            id: Date.now(),
+            text: historyItem.user,
+            sender: "user"
+          },
+          {
+            id: Date.now() + 1,
+            text: historyItem.bot,
+            sender: "bot"
+          }
+        ];
+      }
+      
+      if (messagesArray.length > 0) {
+        setMessages(messagesArray);
+        setShowHistory(false);
+      } else {
+        console.error("Format d'historique non reconnu:", historyItem);
+      }
+    } else {
+      console.error("Élément d'historique invalide:", historyItem);
     }
   }
 
@@ -352,68 +410,126 @@ export default function ChatInterface() {
     }
   }
 
+  const toggleHistory = () => {
+    if (!showHistory) {
+      fetchHistory() // Rafraîchir l'historique quand on l'ouvre
+    }
+    setShowHistory(!showHistory)
+  }
+
+  // Formater la date pour un affichage plus lisible
+  const formatDate = (dateString) => {
+    if (!dateString) return "Date inconnue";
+    
+    try {
+      const date = new Date(dateString)
+      const now = new Date()
+      
+      // Si la date est aujourd'hui, n'afficher que l'heure
+      if (date.toDateString() === now.toDateString()) {
+        return `Aujourd'hui, ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`
+      }
+      
+      // Si la date est hier
+      const yesterday = new Date(now)
+      yesterday.setDate(now.getDate() - 1)
+      if (date.toDateString() === yesterday.toDateString()) {
+        return `Hier, ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`
+      }
+      
+      // Sinon afficher la date complète
+      return `${date.toLocaleDateString()}, ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`
+    } catch (error) {
+      console.error("Erreur de formatage de date:", error);
+      return "Date invalide";
+    }
+  }
+  
+  // Extraire le premier message ou une description de la conversation
+  const getConversationPreview = (item) => {
+    if (!item) return "Conversation";
+    
+    // Parcourir différentes structures de données possibles
+    if (item.messages && Array.isArray(item.messages) && item.messages.length > 0) {
+      return item.messages[0]?.content || item.messages[0]?.text || "Conversation";
+    } else if (item.user) {
+      return item.user || "Conversation";
+    } else if (item.bot) {
+      return "Réponse: " + (item.bot.substring(0, 20) + "...") || "Conversation";
+    } else if (item.timestamp || item.createdAt) {
+      return `Conversation du ${formatDate(item.timestamp || item.createdAt)}`;
+    }
+    
+    return "Conversation";
+  }
+
   return (
     <div
-  className="flex h-screen bg-gray-50 text-gray-800 font-sans"
-  style={{ marginTop: '90px', marginLeft: '250px' }}
->
+      className="flex h-screen bg-gray-50 text-gray-800 font-sans"
+      style={{ marginTop: '90px', marginLeft: '250px' }}
+    >
 <Navbaracc />
 <Sidebarsite />
-      <div
-        className={`${
-          showHistory ? "w-80" : "w-0"
-        } transition-all duration-300 bg-blue-700 text-white overflow-hidden flex flex-col shadow-lg`}
-      >
-        <div className="p-4 flex items-center justify-between bg-blue-800">
-          <h2 className="text-xl font-semibold flex items-center">
-            <History className="mr-2" size={20} />
-            Historique
-          </h2>
-          <button
-            onClick={() => setShowHistory(false)}
-            className="p-1 rounded-full hover:bg-blue-600 transition-colors"
-          >
-            <ArrowLeft size={18} />
-          </button>
-        </div>
-        
-        <div className="p-4 flex-1 overflow-auto">
-          {history.length > 0 ? (
-            <div className="space-y-2">
-              {history.map((item) => (
-                <div
-                  key={item._id}
-                  className="p-3 bg-blue-600 rounded-lg cursor-pointer hover:bg-blue-500 transition-colors flex items-center group"
-                  onClick={() => loadChatFromHistory(item)}
-                >
-                  <div className="flex-1">
-                    <p className="font-medium truncate">
-                      {item.messages && item.messages.length > 0
-                        ? item.messages[0]?.content || "Conversation"
-                        : "Conversation"}
-                    </p>
-                    <p className="text-xs text-blue-200 mt-1">
-                      {new Date(item.timestamp).toLocaleDateString()}, 
-                      {new Date(item.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
-                    </p>
-                  </div>
-                  <ChevronRight size={16} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <div className="bg-blue-600 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
-                <History size={20} />
-              </div>
-              <p className="text-blue-100">Aucun historique disponible</p>
-              <p className="text-xs text-blue-300 mt-2">
-                Vos conversations apparaîtront ici
-              </p>
-            </div>
-          )}
+     <div
+  className={`${
+    showHistory ? "w-80" : "w-0"
+  } transition-all duration-300 bg-blue-700 text-white overflow-hidden flex flex-col shadow-lg`}
+>
+  <div className="p-4 flex items-center justify-between bg-blue-800">
+    <h2 className="text-xl font-semibold flex items-center">
+      <History className="mr-2" size={20} />
+      Historique
+    </h2>
+    <button
+      onClick={() => setShowHistory(false)}
+      className="p-1 rounded-full hover:bg-blue-600 transition-colors"
+    >
+      <ArrowLeft size={18} />
+    </button>
+  </div>
+  
+  <div className="p-4 flex-1 overflow-auto">
+    {isHistoryLoading ? (
+      <div className="flex justify-center items-center py-8">
+        <div className="flex space-x-1">
+          <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce"></div>
+          <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce delay-75"></div>
+          <div className="w-2 h-2 bg-blue-200 rounded-full animate-bounce delay-150"></div>
         </div>
       </div>
+    ) : history.length > 0 ? (
+      <div className="space-y-2">
+        {history.map((item, index) => (
+          <div
+            key={item._id || item.id || index}
+            className="p-3 bg-blue-600 rounded-lg cursor-pointer hover:bg-blue-500 transition-colors flex items-center group"
+            onClick={() => loadChatFromHistory(item)}
+          >
+            <div className="flex-1 overflow-hidden">
+              <p className="font-medium truncate w-full">
+                {getConversationPreview(item)}
+              </p>
+              <p className="text-xs text-blue-200 mt-1">
+                {formatDate(item.timestamp || item.createdAt)}
+              </p>
+            </div>
+            <ChevronRight size={16} className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity ml-2" />
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div className="text-center py-8">
+        <div className="bg-blue-600 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+          <History size={20} />
+        </div>
+        <p className="text-blue-100">Aucun historique disponible</p>
+        <p className="text-xs text-blue-300 mt-2">
+          Vos conversations apparaîtront ici
+        </p>
+      </div>
+    )}
+  </div>
+</div>
 
       {/* Main Chat Container */}
       <div className="flex-1 flex flex-col">
@@ -422,7 +538,7 @@ export default function ChatInterface() {
           <div className="flex items-center">
             {!showHistory && (
               <button
-                onClick={() => setShowHistory(true)}
+                onClick={toggleHistory}
                 className="mr-4 p-2 rounded-full text-blue-700 hover:bg-blue-50 transition-colors"
                 title="Afficher l'historique"
               >
@@ -431,7 +547,7 @@ export default function ChatInterface() {
             )}
             <h1 className="text-xl font-semibold flex items-center text-blue-800">
               <Bot className="mr-2 text-blue-600" size={24} />
-              <span>Assistant IA</span>
+              <span> ServerX </span>
             </h1>
           </div>
           
@@ -477,7 +593,7 @@ export default function ChatInterface() {
                   Comment puis-je vous aider aujourd'hui ?
                 </h2>
                 <p className="text-gray-500">
-                Veuillez me poser une question concernant l’anomalie détectée dans la salle serveur.
+                Veuillez me poser une question concernant l'anomalie détectée dans la salle serveur.
                 </p>
               </div>
             </div>

@@ -1,6 +1,5 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import {  Search  } from "lucide-react";
 import "./Navbaracc.css";
 
 
@@ -15,10 +14,7 @@ const Navbar = () => {
       </div>
 
       {/* Barre de Recherche */}
-      <div className="search-bar">
-        <Search size={19} className="search-icon" />
-        <input type="text" placeholder="Rechercher" className="search-input" />
-      </div>
+
 
       {/* Profil utilisateur */}
       <div className="navbar-right">
